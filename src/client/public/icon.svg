@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Outer Navy Blue Cloth Patch Base -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#1E293B" stroke="#475569" stroke-width="2.5" />
+
+  <!-- Amber/Orange Dashed Stitched Border -->
+  <rect x="9" y="9" width="46" height="46" rx="10" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" />
+
+  <!-- Switchyard / Git Junction Lines -->
+  <!-- Main trunk line (Pure White for high contrast) -->
+  <path d="M23 20V44" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Branch / Patch junction curve (Matching Amber) -->
+  <path d="M23 36C23 29 41 31 41 24" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Junction Nodes -->
+  <circle cx="23" cy="20" r="3.5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5" />
+  <circle cx="23" cy="44" r="3.5" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5" />
+  <circle cx="41" cy="22" r="3.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2" />
+</svg>

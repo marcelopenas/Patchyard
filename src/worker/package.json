@@ -1,0 +1,33 @@
+{
+  "name": "@patchyard/worker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc --noEmit && wrangler deploy --dry-run --config ../../dist/worker/wrangler.json",
+    "deploy": "wrangler deploy --config ../../dist/worker/wrangler.json --var APP_URL:https://patchyard.marcelopenas.workers.dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint .",
+    "test": "vitest --run",
+    "db:migrate": "wrangler d1 migrations apply patchyard --remote",
+    "db:migrate:local": "wrangler d1 migrations apply patchyard --local",
+    "wrangler:tail": "wrangler tail",
+    "wrangler:upload": "wrangler versions upload --config ../../dist/worker/wrangler.json"
+  },
+  "dependencies": {
+    "@patchyard/shared": "workspace:*",
+    "better-auth": "^1.7.30",
+    "hono": "^4.9.8",
+    "valibot": "^1.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241106.0",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.164.0"
+  }
+}

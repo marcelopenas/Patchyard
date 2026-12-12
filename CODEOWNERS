@@ -1,0 +1,16 @@
+* @org/maintainers
+
+# Security-sensitive areas
+src/worker/   @org/security-owners
+src/shared/   @org/security-owners
+migrations/   @org/security-owners
+
+# Repo governance and CI
+.github/      @org/security-owners
+SECURITY.md   @org/security-owners
+CODEOWNERS    @org/security-owners
+LICENSE       @org/security-owners
+
+# Client and docs
+src/client/   @org/client-owners
+docs/         @org/maintainers

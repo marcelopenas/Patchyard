@@ -1,0 +1,51 @@
+{
+  "name": "oss-security-matchmaker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A free, open-source web app that matches open-source projects that need security help with security engineers who want to contribute and earn verifiable recognition.",
+  "license": "AGPL-3.0-or-later",
+  "workspaces": [
+    "src/client",
+    "src/worker",
+    "src/shared"
+  ],
+  "type": "module",
+  "scripts": {
+    "clean": "rimraf node_modules dist .wrangler src/worker/.wrangler",
+    "dev": "bun run dev:client",
+    "dev:client": "bun run --filter @patchyard/client dev",
+    "dev:worker": "bun run --filter @patchyard/worker dev",
+    "preview": "bun run --filter @patchyard/client preview",
+    "build": "bun run build:client && bun run build:worker",
+    "build:client": "rimraf dist && bun run --filter @patchyard/client build",
+    "build:worker": "bun run --filter @patchyard/worker build",
+    "typecheck": "bun run --filter @patchyard/shared typecheck && bun run --filter @patchyard/client typecheck && bun run --filter @patchyard/worker typecheck",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "test": "bun run --filter @patchyard/shared test && bun run --filter @patchyard/client test && bun run --filter @patchyard/worker test",
+    "db:migrate": "bun run --filter @patchyard/worker db:migrate",
+    "deploy": "bun run --filter @patchyard/worker deploy",
+    "wrangler:dev": "bun run dev:worker",
+    "wrangler:deploy": "bun run deploy",
+    "wrangler:tail": "bun run --filter @patchyard/worker wrangler:tail",
+    "wrangler:upload": "bun run --filter @patchyard/worker wrangler:upload",
+    "db:migrate:local": "bun run --filter @patchyard/worker db:migrate:local",
+    "dev:local": "bun scripts/dev.mjs",
+    "ingest:local": "bun scripts/ingest-local.mjs",
+    "check": "bun scripts/dev.mjs --check",
+    "hooks:install": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "^2.3.2",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
+    "rimraf": "^6.0.0",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "packageManager": "bun@1.4.5"
+}
