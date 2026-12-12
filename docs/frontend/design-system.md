@@ -103,7 +103,7 @@ hex values.
 | `--accent` | `#f59e0b` (patch-500) | `#f59e0b` (patch-500) | Primary action, active state; exact icon stitch |
 | `--accent-hover` | `#d58800` (patch-600) | `#f7a531` (patch-400) | Filled-button hover |
 | `--accent-strong` | `#8a5600` (patch-800) | `#fab45f` (patch-300) | Links, icons and hover text |
-| `--on-accent` | `#1e293b` (icon navy) | `#1e293b` (icon navy) | Text on accent |
+| `--on-accent` | `#020617` (slate-950) | `#020617` (slate-950) | Text on accent |
 | `--accent-soft` | `#ffe5c0` (patch-100) | `#412805` (patch-950) | Selection wash |
 | `--ok` / `--ok-soft` | `#1d6a45` / `#e2f0e7` | `#7fd6a2` / `#10291b` | Healthy, public PR |
 | `--warn` / `--warn-soft` | `#8a5a12` / `#f7ecd7` | `#f0c477` / `#35270e` | Slow, caution |
@@ -135,9 +135,12 @@ yellow the way Tailwind's default amber ramp does. Use `bg-patch-500`, `text-pat
 | `patch-900` | `#6c4302` | High-contrast accent text |
 | `patch-950` | `#412805` | Dark-mode soft background |
 
-The primary button pairs `patch-500` with the icon's navy (`#1E293B`), giving 6.8:1
-contrast. `patch-800` on the light page and `patch-300` on the dark page both clear WCAG
-AA for body text, and the navy-on-amber hover state stays at 5.1:1.
+The primary button pairs `patch-500` with near-black navy (`#020617`, Tailwind
+`slate-950`), giving 9.4:1 contrast; the `patch-600`/`patch-400` hover states stay at
+7.1:1 and higher. `patch-800` on the light page and `patch-300` on the dark page both
+clear WCAG AA for body text. The shadcn `Button` default variant uses
+`hover:bg-primary-hover`, and its link variant uses `text-patch-800 dark:text-patch-300`
+instead of the low-contrast `text-primary` amber.
 
 ## Layout
 

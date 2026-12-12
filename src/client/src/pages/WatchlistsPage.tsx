@@ -3,6 +3,7 @@ import { feedFiltersFromRecord, feedFiltersToRecord } from '@patchyard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { ListSkeleton } from '../components/skeletons'
 import { api } from '../api'
 import { useMe, usePresets, useWatchlists } from '../lib/queries'
@@ -146,13 +147,9 @@ export function WatchlistsPage() {
               <option value="daily">Daily digest</option>
             </select>
           </label>
-          <button
-            type="submit"
-            className="button button-primary"
-            disabled={!name.trim() || createWatchlist.isPending}
-          >
+          <Button type="submit" disabled={!name.trim() || createWatchlist.isPending}>
             {createWatchlist.isPending ? 'Creating…' : 'Create watchlist'}
-          </button>
+          </Button>
         </form>
         {error ? <p className="form-error">{error}</p> : null}
 

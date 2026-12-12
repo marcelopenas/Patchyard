@@ -16,6 +16,7 @@
   --color-popover-foreground: var(--text);
   --color-primary: var(--accent);
   --color-primary-foreground: var(--on-accent);
+  --color-primary-hover: var(--accent-hover);
   --color-secondary: var(--surface-2);
   --color-secondary-foreground: var(--text);
   --color-muted: var(--surface-2);
@@ -108,8 +109,8 @@
   --accent: var(--patch-500);
   --accent-hover: var(--patch-600);
   --accent-strong: var(--patch-800);
-  /* Icon navy: text on the amber fill. */
-  --on-accent: #1e293b;
+  /* Near-black navy (Tailwind slate-950) for maximum legibility on amber. */
+  --on-accent: #020617;
   --accent-soft: var(--patch-100);
   --ok: #1d6a45;
   --ok-soft: #e2f0e7;
@@ -141,7 +142,7 @@
     --accent: var(--patch-500);
     --accent-hover: var(--patch-400);
     --accent-strong: var(--patch-300);
-    --on-accent: #1e293b;
+    --on-accent: #020617;
     --accent-soft: var(--patch-950);
     --ok: #7fd6a2;
     --ok-soft: #10291b;
@@ -461,22 +462,6 @@ textarea:focus-visible {
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.button-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-
-.button-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: var(--on-accent);
-}
-
-.button-primary:active {
-  background: var(--accent-hover);
 }
 
 [data-slot='button'][data-variant='default']:hover {
