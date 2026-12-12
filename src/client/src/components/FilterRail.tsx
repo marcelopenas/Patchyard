@@ -59,6 +59,7 @@ export function FilterRail({
     (filters.kinds.length > 0 ? 1 : 0) +
     (filters.provenance !== 'all' ? 1 : 0) +
     (filters.starsMin > 0 || filters.starsMax !== null ? 1 : 0) +
+    (filters.commentsMin > 0 || filters.commentsMax !== null ? 1 : 0) +
     (filters.activityDays !== null ? 1 : 0) +
     (filters.externalPrs ? 1 : 0) +
     (filters.engagement !== 'all' ? 1 : 0) +
@@ -68,6 +69,7 @@ export function FilterRail({
   const advancedCount =
     (filters.provenance !== 'all' ? 1 : 0) +
     (filters.starsMin > 0 || filters.starsMax !== null ? 1 : 0) +
+    (filters.commentsMin > 0 || filters.commentsMax !== null ? 1 : 0) +
     (filters.activityDays !== null ? 1 : 0) +
     (filters.externalPrs ? 1 : 0) +
     (filters.engagement !== 'all' ? 1 : 0) +
@@ -253,6 +255,31 @@ export function FilterRail({
                   <option value="stars">Stars</option>
                   <option value="activity">Activity</option>
                 </select>
+              </label>
+              <label className="field">
+                <span>Min comments</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={filters.commentsMin}
+                  onChange={(event) =>
+                    onChange({ commentsMin: Math.max(0, Number(event.target.value) || 0) })
+                  }
+                />
+              </label>
+              <label className="field">
+                <span>Max comments</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={filters.commentsMax ?? ''}
+                  placeholder="Any"
+                  onChange={(event) =>
+                    onChange({
+                      commentsMax: event.target.value ? Number(event.target.value) : null,
+                    })
+                  }
+                />
               </label>
               <label className="field">
                 <span>Min stars</span>

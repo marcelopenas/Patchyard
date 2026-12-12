@@ -54,7 +54,7 @@ export function LeadsPage() {
           <h1>Leads and claims</h1>
           <p className="page-subtitle">
             A lead is a saved opportunity. A claim records intent and expires after 14 days without
-            a linked PR.
+            a linked PR; active claims count toward the limit of {MAX_ACTIVE_CLAIMS}.
           </p>
         </div>
       </header>
@@ -130,12 +130,12 @@ export function LeadsPage() {
       </section>
 
       <section className="panel">
-        <h2>Active claims</h2>
+        <h2>Claims</h2>
         {claims.isLoading ? (
           <ListSkeleton rows={2} />
         ) : claims.data?.claims.length ? (
           <div className="table-wrap">
-            <table className="feed-table" aria-label="Active claims">
+            <table className="feed-table" aria-label="Claims">
               <thead>
                 <tr>
                   <th scope="col">Item</th>
@@ -190,7 +190,8 @@ export function LeadsPage() {
           </div>
         ) : (
           <p className="empty-copy">
-            No active claims. You can hold up to {MAX_ACTIVE_CLAIMS} active claims at a time.
+            No claims yet. Active claims (interested or with a PR opened and not expired) count
+            toward the limit of {MAX_ACTIVE_CLAIMS}.
           </p>
         )}
       </section>

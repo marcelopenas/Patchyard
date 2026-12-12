@@ -48,6 +48,16 @@ export function buildFeedQuery(filters: FeedFilters): FeedQueryParts {
     params.push(filters.starsMax)
   }
 
+  if (filters.commentsMin > 0) {
+    clauses.push('i.comments >= ?')
+    params.push(filters.commentsMin)
+  }
+
+  if (filters.commentsMax !== null) {
+    clauses.push('i.comments <= ?')
+    params.push(filters.commentsMax)
+  }
+
   if (filters.activityDays !== null) {
     clauses.push("r.pushed_at >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?)")
     params.push(`-${filters.activityDays} days`)

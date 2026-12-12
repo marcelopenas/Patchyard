@@ -197,10 +197,3 @@ export interface NotificationSettings {
   dailyDigest: boolean
   perUserCap: number
 }
-
-export interface IngestStatus {
-  repos: number
-  items: number
-  openItems: number
-  lastRunAt: string | null
-}

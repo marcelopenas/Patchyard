@@ -153,21 +153,18 @@ export async function loadHealth(db: D1Database): Promise<{
   repos: number
   items: number
   openItems: number
-  lastRunAt: string | null
 }> {
   const stats = await db
     .prepare(
       `SELECT
          (SELECT COUNT(*) FROM repos) AS repos,
          (SELECT COUNT(*) FROM items) AS items,
-         (SELECT COUNT(*) FROM items WHERE state = 'open') AS open_items,
-         (SELECT MAX(last_run) FROM ingest_state) AS last_run`
+         (SELECT COUNT(*) FROM items WHERE state = 'open') AS open_items`
     )
-    .first<{ repos: number; items: number; open_items: number; last_run: string | null }>()
+    .first<{ repos: number; items: number; open_items: number }>()
   return {
     repos: stats?.repos ?? 0,
     items: stats?.items ?? 0,
     openItems: stats?.open_items ?? 0,
-    lastRunAt: stats?.last_run ?? null,
   }
 }

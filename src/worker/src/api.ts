@@ -775,7 +775,7 @@ api.delete('/push/subscribe', async (c) => {
 
 api.get('/health', async (c) => {
   const db = requireDb(c)
-  const cached = await readCached<Awaited<ReturnType<typeof loadHealth>>>(c, 'status:health')
+  const cached = await readCached<Awaited<ReturnType<typeof loadHealth>>>(c, 'status:health:counts')
   if (cached) {
     setCacheHeaders(c, CACHE_TTL.health, true)
     return c.json(cached)
@@ -786,7 +786,7 @@ api.get('/health', async (c) => {
   }
   const payload = await loadHealth(db)
   setCacheHeaders(c, CACHE_TTL.health, false)
-  await writeCached(c, 'status:health', CACHE_TTL.health, payload)
+  await writeCached(c, 'status:health:counts', CACHE_TTL.health, payload)
   return c.json(payload)
 })
 
