@@ -116,6 +116,35 @@ describe('App', () => {
     expect(screen.getByText('acme/auth')).toBeTruthy()
   })
 
+  it('does not flash the sign-in button while the session loads', async () => {
+    let resolveMe: ((response: Response) => void) | undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.endsWith('/api/me')) {
+          return new Promise<Response>((resolve) => {
+            resolveMe = resolve
+          })
+        }
+        if (url.endsWith('/api/config'))
+          return Promise.resolve(json({ githubAuth: true, emailPassword: true }))
+        if (url.includes('/api/feed'))
+          return Promise.resolve(json({ items: [item], total: 1, cursor: null }))
+        return Promise.resolve(json({}))
+      })
+    )
+
+    renderApp()
+    await waitFor(() =>
+      expect(document.querySelector('.topbar [data-slot="skeleton"]')).toBeTruthy()
+    )
+    expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
+
+    resolveMe?.(json({ user: null }))
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeTruthy()
+  })
+
   it('opens the keyboard shortcut help dialog and closes it', async () => {
     renderApp()
     await screen.findByText('OAuth token leak')
