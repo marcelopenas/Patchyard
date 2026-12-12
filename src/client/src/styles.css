@@ -558,11 +558,6 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  max-width: 1180px;
-}
-
-.page-wide {
-  max-width: none;
 }
 
 /* Feed */
@@ -1191,11 +1186,10 @@ fieldset.field {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 1px;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   overflow: hidden;
   margin: 0;
-  background: var(--border);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
@@ -1203,6 +1197,7 @@ fieldset.field {
 .stats-grid > div {
   padding: 14px 16px;
   background: var(--surface);
+  box-shadow: inset -1px -1px 0 var(--border);
 }
 
 .stats-grid dt,
@@ -2034,10 +2029,6 @@ code {
   .feed-table td {
     padding-right: 10px;
     padding-left: 10px;
-  }
-
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .item-list > li {
