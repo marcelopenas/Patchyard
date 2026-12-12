@@ -2,6 +2,7 @@ import { MAX_ACTIVE_CLAIMS, type Claim, type Lead } from '@patchyard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ExternalLink } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { ListSkeleton } from '../components/skeletons'
 import { api, loginUrl } from '../api'
 import { formatAge } from '../lib/format'
@@ -40,9 +41,9 @@ export function LeadsPage() {
       <div className="empty-state">
         <h2>Sign in to track leads</h2>
         <p>Leads and claims are private to your account. Browsing the feed stays account-free.</p>
-        <a className="button button-primary" href={loginUrl()}>
-          Sign in
-        </a>
+        <Button asChild>
+          <a href={loginUrl()}>Sign in</a>
+        </Button>
       </div>
     )
   }
