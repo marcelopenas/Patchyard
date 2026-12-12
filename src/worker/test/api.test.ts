@@ -258,7 +258,7 @@ describe('feed API', () => {
     expect(body.items.some((item) => item.repo.healthState === 'dormant')).toBe(true)
   })
 
-  it('filters by language, kind, query, health and tier', async () => {
+  it('filters by language, kind, query, health, level and comments', async () => {
     const byLanguage = (await (
       await request('/api/feed?languages=Rust', {}, authHeaders)
     ).json()) as {
@@ -310,6 +310,20 @@ describe('feed API', () => {
       items: Array<{ id: string }>
     }
     expect(byStars.items.map((item) => item.id).sort()).toEqual(['i1', 'i2'])
+
+    const byComments = (await (
+      await request('/api/feed?commentsMin=1', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byComments.items).toEqual([])
+
+    const byZeroComments = (await (
+      await request('/api/feed?commentsMax=0', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byZeroComments.items.map((item) => item.id).sort()).toEqual(['i1', 'i2', 'i3', 'i4'])
 
     const byTier = (await (await request('/api/feed?minTier=2', {}, authHeaders)).json()) as {
       items: Array<{ id: string }>

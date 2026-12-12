@@ -20,6 +20,6 @@ export async function warmPublicCache(env: AppBindings): Promise<void> {
   await Promise.all([
     writeCache(env.KV, 'feed:', CACHE_TTL.feed, feed),
     writeCache(env.KV, 'advisories:all:50:0', CACHE_TTL.advisories, advisories),
-    writeCache(env.KV, 'status:health', CACHE_TTL.health, health),
+    writeCache(env.KV, 'status:health:counts', CACHE_TTL.health, health),
   ])
 }

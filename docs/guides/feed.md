@@ -95,6 +95,7 @@ The thresholds live in `src/shared/src/health.ts` and are shared by the Worker a
 | `kinds` | comma-separated `declared-need`, `github-issue`, `advisory`, `dependabot-backlog`, `detection-rule` | empty | Item kinds |
 | `provenance` | `all`, `declared`, `detected` | `all` | How the item entered the feed |
 | `starsMin` / `starsMax` | integer ≥ 0 | `0` / none | Repository stars |
+| `commentsMin` / `commentsMax` | integer ≥ 0 | `0` / none | Issue or pull-request comment count |
 | `activityDays` | `7`, `30`, `90` | none | Repository pushed within the window |
 | `externalPrs` | `1` | off | Only repositories that accept external pull requests |
 | `engagement` | `all`, `public-pr`, `private-advisory` | `all` | Declared or inferred engagement mode |
@@ -129,7 +130,7 @@ Pass `cursor` back as the `cursor` query parameter to fetch the next page. `curs
 | `GET /api/repos/:owner/:name` | Repository summary, health and its open items |
 | `GET /api/advisories` | Advisory feed, filterable by `severity` and paginated with the same cursor |
 | `GET /api/users/:login` | Public profile for contributors who opted in |
-| `GET /api/health` | Ingestion counters: repositories, items, open items, last run |
+| `GET /api/health` | Ingestion counters: repositories, items, open items |
 | `GET /api/me/export` | JSON export of the signed-in user's data |
 | `DELETE /api/me` | Deletes the signed-in account and owned records |
 
@@ -150,7 +151,7 @@ This calls the local scheduled handler five times (one job per invocation, least
 GITHUB_API_TOKEN=ghp_...
 ```
 
-Then re-run `bun run ingest:local`; the `health` job computes repository health on its next pass. Without a token the GitHub jobs are skipped and only `matching` runs. Check progress with `GET /api/health`; `lastRunAt` reflects the most recent completed job. Cron runs the same jobs hourly in production, so a deployed instance populates itself within roughly five hours.
+Then re-run `bun run ingest:local`; the `health` job computes repository health on its next pass. Without a token the GitHub jobs are skipped and only `matching` runs. Check progress with `GET /api/health`, which reports repository, item and open-item counts. Cron runs the same jobs hourly in production, so a deployed instance populates itself within roughly five hours.
 
 !!! tip "Empty state"
 

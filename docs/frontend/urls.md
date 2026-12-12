@@ -29,6 +29,7 @@ Routes are declared once in `src/client/src/router.tsx` with TanStack Router; `$
 | `languages`, `kinds` | comma-separated | empty |
 | `provenance` | `all` \| `declared` \| `detected` | `all` |
 | `starsMin` / `starsMax` | integer ≥ 0 | `0` / none |
+| `commentsMin` / `commentsMax` | integer ≥ 0 | `0` / none |
 | `activityDays` | `7` \| `30` \| `90` | none |
 | `externalPrs` | `1` | off |
 | `engagement` | `all` \| `public-pr` \| `private-advisory` | `all` |

@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import type { FeedFilters, FeedItem } from '@patchyard/shared'
 import { feedFiltersFromRecord, feedFiltersToRecord, safeFeedFilters } from '@patchyard/shared'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 import { ApiError, api, loginUrl } from '../api'
@@ -9,7 +9,6 @@ import { FeedTable } from '../components/FeedTable'
 import { FilterRail } from '../components/FilterRail'
 import { ItemDrawer } from '../components/ItemDrawer'
 import { TableSkeleton } from '../components/skeletons'
-import { formatAge } from '../lib/format'
 import { useFeed, useMe } from '../lib/queries'
 
 export function FeedPage() {
@@ -19,7 +18,6 @@ export function FeedPage() {
   const queryClient = useQueryClient()
   const me = useMe()
   const feed = useFeed(filters)
-  const ingest = useQuery({ queryKey: ['ingest'], queryFn: api.ingestHealth, staleTime: 60_000 })
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [drawerItem, setDrawerItem] = useState<FeedItem | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -140,18 +138,10 @@ export function FeedPage() {
       <section className="feed-main" aria-label="Feed">
         <header className="page-header">
           <div>
-            <h1>Security work, ranked by trust</h1>
+            <h1>Security work</h1>
             <p className="page-subtitle">
-              {total} open item{total === 1 ? '' : 's'}. Declared needs come first, then detected
-              work by freshness. Comments and stars do not affect the order.
+              {total} open item{total === 1 ? '' : 's'}.
             </p>
-          </div>
-          <div className="page-meta">
-            <span>{ingest.data ? `${ingest.data.openItems} open in index` : 'Index loading'}</span>
-            <span>
-              Last ingest{' '}
-              {ingest.data?.lastRunAt ? formatAge(ingest.data.lastRunAt) : 'not run yet'}
-            </span>
           </div>
         </header>
 

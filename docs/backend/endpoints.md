@@ -16,7 +16,7 @@ Anonymous data reads are **cache-only**: the Worker serves them from KV and neve
 | GET | `/api/advisories` | Advisory feed (`severity` filter, same cursor) |
 | GET | `/api/repos/:owner/:name` | Repository summary, health and open items |
 | GET | `/api/users/:login` | Public profile (users who opted in) |
-| GET | `/api/health` | Ingestion counters: repos, items, open items, last run |
+| GET | `/api/health` | Ingestion counters: repos, items, open items |
 | GET | `/api/config` | Public capabilities: `{ githubAuth, emailPassword }` used by the sign-in page |
 
 ## Auth & session

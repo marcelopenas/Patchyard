@@ -3,7 +3,6 @@ import type {
   Claim,
   FeedFilters,
   FeedResponse,
-  IngestStatus,
   Lead,
   Notification,
   NotificationSettings,
@@ -128,7 +127,6 @@ export const api = {
   exportData: () => request<Record<string, unknown>>('/me/export'),
   deleteAccount: () => request<{ ok: true }>('/me', { method: 'DELETE' }),
   logout: () => request<{ ok: true }>('/auth/sign-out', { method: 'POST', body: '{}' }),
-  ingestHealth: () => request<IngestStatus>('/health'),
 }
 
 export function loginUrl(): string {

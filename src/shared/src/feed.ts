@@ -12,6 +12,8 @@ export const FeedFiltersSchema = v.object({
   provenance: v.optional(v.picklist(['all', ...PROVENANCES]), 'all'),
   starsMin: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 0),
   starsMax: v.optional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0))), null),
+  commentsMin: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 0),
+  commentsMax: v.optional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0))), null),
   activityDays: v.optional(v.nullable(v.picklist([7, 30, 90])), null),
   externalPrs: v.optional(v.boolean(), false),
   engagement: v.optional(v.picklist(['all', ...ENGAGEMENT_MODES]), 'all'),
@@ -33,6 +35,8 @@ const DEFAULT_FILTERS: FeedFilters = {
   provenance: 'all',
   starsMin: 0,
   starsMax: null,
+  commentsMin: 0,
+  commentsMax: null,
   activityDays: null,
   externalPrs: false,
   engagement: 'all',
@@ -74,6 +78,8 @@ export function parseFeedFilters(params: URLSearchParams): FeedFilters {
     provenance: params.get('provenance') ?? undefined,
     starsMin: numeric(params.get('starsMin')),
     starsMax: nullableNumeric(params.get('starsMax')),
+    commentsMin: numeric(params.get('commentsMin')),
+    commentsMax: nullableNumeric(params.get('commentsMax')),
     activityDays: numeric(params.get('activityDays')),
     externalPrs: params.get('externalPrs') === '1',
     engagement: params.get('engagement') ?? undefined,
@@ -92,6 +98,8 @@ export function safeFeedFilters(params: URLSearchParams): FeedFilters {
     provenance: params.get('provenance') ?? undefined,
     starsMin: numeric(params.get('starsMin')),
     starsMax: nullableNumeric(params.get('starsMax')),
+    commentsMin: numeric(params.get('commentsMin')),
+    commentsMax: nullableNumeric(params.get('commentsMax')),
     activityDays: numeric(params.get('activityDays')),
     externalPrs: params.get('externalPrs') === '1',
     engagement: params.get('engagement') ?? undefined,
@@ -111,6 +119,8 @@ export function feedFiltersToSearchParams(filters: FeedFilters): URLSearchParams
   if (filters.provenance !== 'all') params.set('provenance', filters.provenance)
   if (filters.starsMin > 0) params.set('starsMin', String(filters.starsMin))
   if (filters.starsMax !== null) params.set('starsMax', String(filters.starsMax))
+  if (filters.commentsMin > 0) params.set('commentsMin', String(filters.commentsMin))
+  if (filters.commentsMax !== null) params.set('commentsMax', String(filters.commentsMax))
   if (filters.activityDays !== null) params.set('activityDays', String(filters.activityDays))
   if (filters.externalPrs) params.set('externalPrs', '1')
   if (filters.engagement !== 'all') params.set('engagement', filters.engagement)

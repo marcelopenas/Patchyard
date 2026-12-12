@@ -78,9 +78,6 @@ beforeEach(() => {
       if (url.endsWith('/api/config')) return json({ githubAuth: true, emailPassword: true })
       if (url.endsWith('/api/me')) return json({ user: null })
       if (url.includes('/api/feed')) return json({ items: [item], total: 1, cursor: null })
-      if (url.endsWith('/api/health')) {
-        return json({ repos: 1, items: 1, openItems: 1, lastRunAt: new Date().toISOString() })
-      }
       return json({})
     })
   )
@@ -114,9 +111,7 @@ describe('App', () => {
 
   it('renders the shell and the feed', async () => {
     renderApp()
-    expect(
-      await screen.findByRole('heading', { name: 'Security work, ranked by trust' })
-    ).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Security work' })).toBeTruthy()
     expect(await screen.findByText('OAuth token leak')).toBeTruthy()
     expect(screen.getByText('acme/auth')).toBeTruthy()
   })
