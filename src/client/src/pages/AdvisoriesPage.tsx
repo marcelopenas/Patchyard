@@ -14,7 +14,7 @@ export function AdvisoriesPage() {
   const unauthorized = advisories.error instanceof ApiError && advisories.error.status === 401
 
   return (
-    <div className="page page-wide">
+    <div className="page">
       <header className="page-header">
         <div>
           <h1>Advisories</h1>
