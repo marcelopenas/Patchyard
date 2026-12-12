@@ -71,7 +71,7 @@ export function healthStateDescription(state: HealthState): string {
     case 'active':
       return `Commit within ${ACTIVE_COMMIT_DAYS} days and median first response within ${ACTIVE_RESPONSE_DAYS} days.`
     case 'slow':
-      return `Not dormant, but slower than Active (${ACTIVE_COMMIT_DAYS}-day commit / ${ACTIVE_RESPONSE_DAYS}-day response thresholds).`
+      return `Commits or responses are slower than Active (${ACTIVE_COMMIT_DAYS}-day commit / ${ACTIVE_RESPONSE_DAYS}-day response thresholds).`
     case 'dormant':
       return `No commit in ${DORMANT_COMMIT_DAYS} days.`
   }

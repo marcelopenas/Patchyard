@@ -112,7 +112,7 @@ export function WatchlistsPage() {
           </ul>
         ) : (
           <p className="empty-copy">
-            No presets yet. Set filters on the feed and use “Save preset” in the filter rail.
+            No presets yet. Set filters on the feed, then use Save preset in the filter rail.
           </p>
         )}
       </section>

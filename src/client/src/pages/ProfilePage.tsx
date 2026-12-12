@@ -82,8 +82,7 @@ export function ProfilePage() {
         <h2>Security-relevant repositories</h2>
         {user.securityRepos.length === 0 ? (
           <p className="empty-copy">
-            No verified security contributions yet. Recognition comes from merged work only, not
-            claims.
+            No verified security contributions yet. Only merged work counts toward recognition.
           </p>
         ) : (
           <ul className="item-list">

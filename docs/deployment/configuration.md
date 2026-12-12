@@ -101,7 +101,7 @@ supplied at deploy time with `--var APP_URL:https://patchyard.marcelopenas.worke
 | `GITHUB_CLIENT_ID` | For GitHub sign-in | GitHub OAuth App client ID |
 | `GITHUB_CLIENT_SECRET` | For GitHub sign-in | GitHub OAuth App client secret |
 | `SESSION_SECRET` | Yes | Better Auth secret: signs sessions, cookies and OAuth state. `openssl rand -base64 32` |
-| `GITHUB_API_TOKEN` | Yes | GraphQL token for ingestion. Read-only PAT or GitHub Developer Program token; no write scopes |
+| `GITHUB_API_TOKEN` | Yes | GraphQL token for ingestion. Prefer a **fine-grained** token with public repositories read-only + Contents/Issues/Pull requests read; no write scopes. Classic `public_repo` works but is broader |
 | `ENCRYPTION_KEY` | Reserved | Future push payload encryption |
 | `VAPID_PRIVATE_KEY` | Reserved | Web Push delivery; pair with `VITE_VAPID_PUBLIC_KEY` |
 | `EMAIL_PROVIDER_KEY` | Reserved | Future email delivery |

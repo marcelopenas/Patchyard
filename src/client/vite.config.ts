@@ -11,6 +11,11 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // Never serve the SPA shell for API or Cloudflare routes. In particular
+        // the GitHub OAuth callback must reach the Worker, not the router.
+        navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//, /^\/health$/],
+      },
       manifest: {
         name: 'OSS Security Matchmaker',
         short_name: 'Patchyard',

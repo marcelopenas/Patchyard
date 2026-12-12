@@ -190,7 +190,7 @@ export function LeadsPage() {
           </div>
         ) : (
           <p className="empty-copy">
-            No active claims. Claims enforce tier caps: T0 has 1, T1 has 3, T2 has 5.
+            No active claims. Your tier caps how many you can hold: 1 at T0, 3 at T1, 5 at T2.
           </p>
         )}
       </section>
