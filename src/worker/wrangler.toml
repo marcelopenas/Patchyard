@@ -1,0 +1,30 @@
+name = "patchyard"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+main = "src/index.ts"
+
+account_id = "eeb716ea5ba1f6e39393eb30a4c49f15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "patchyard"
+database_id = "eaa2b399-bd0f-4a41-bdca-127b67660950"
+migrations_dir = "../../migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "840e480d30c542309cea21f4ac45af6c"
+
+[assets]
+directory = "../../dist/client"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+APP_URL = "http://localhost:5173"
+# Comma-separated owner/name repos whose .github/security-help.yml is read
+# even if the repo is not otherwise indexed. Example: "acme/auth,acme/api".
+DECLARED_REPOS = ""
+
+[triggers]
+crons = ["0 */6 * * *"]
