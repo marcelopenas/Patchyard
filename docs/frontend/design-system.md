@@ -6,7 +6,7 @@ icon: lucide/palette
 
 The Patchyard client is a dense, keyboard-first interface for security work. The design
 direction is restrained technical documentation: warm neutral surfaces, hairline
-structure, a single amber accent, and typography that carries the hierarchy. There are no
+structure, a single custom amber accent, and typography that carries the hierarchy. There are no
 gradients, glass effects, glows, decorative icon tiles, or engagement-driven flourishes.
 
 This page documents the tokens, layout rules, and interaction patterns currently shipped
@@ -17,7 +17,7 @@ as the reference for new UI work.
 
 1. **Structure before decoration.** Grouping comes from spacing, rules, and type scale,
    not from nested cards or colored panels.
-2. **One accent.** Amber (`--accent`) marks primary actions, active navigation, selection,
+2. **One accent.** Patch amber (`--accent`) marks primary actions, active navigation, selection,
    and links. Everything else is neutral.
 3. **Metadata is quiet.** Labels, cursors, counts, and timestamps use the mono face, small
    caps, and the faint color so content stays dominant.
@@ -100,11 +100,11 @@ hex values.
 | `--faint` | `#86867c` | `#85847a` | Labels, metadata |
 | `--border` | `#dcdcd4` | `#302f2a` | Hairlines |
 | `--border-strong` | `#bdbdb2` | `#47463e` | Input and key borders |
-| `--accent` | `#f59e0b` (amber-500) | `#fbbf24` (amber-400) | Primary action, active state; matches the logo stitch |
-| `--accent-hover` | `#d97706` (amber-600) | `#f59e0b` (amber-500) | Filled-button hover |
-| `--accent-strong` | `#92400e` (amber-800) | `#fcd34d` (amber-300) | Links, icons and hover text |
-| `--on-accent` | `#1c1c18` | `#451a03` (amber-950) | Text on accent |
-| `--accent-soft` | `#fef3c7` (amber-100) | `#422006` (amber-950) | Selection wash |
+| `--accent` | `#f59e0b` (patch-500) | `#f59e0b` (patch-500) | Primary action, active state; exact icon stitch |
+| `--accent-hover` | `#d58800` (patch-600) | `#f7a531` (patch-400) | Filled-button hover |
+| `--accent-strong` | `#8a5600` (patch-800) | `#fab45f` (patch-300) | Links, icons and hover text |
+| `--on-accent` | `#1e293b` (icon navy) | `#1e293b` (icon navy) | Text on accent |
+| `--accent-soft` | `#ffe5c0` (patch-100) | `#412805` (patch-950) | Selection wash |
 | `--ok` / `--ok-soft` | `#1d6a45` / `#e2f0e7` | `#7fd6a2` / `#10291b` | Healthy, public PR |
 | `--warn` / `--warn-soft` | `#8a5a12` / `#f7ecd7` | `#f0c477` / `#35270e` | Slow, caution |
 | `--danger` / `--danger-soft` | `#a32a25` / `#f8e3e0` | `#f0a09a` / `#3c1512` | Critical, errors |
@@ -113,6 +113,31 @@ hex values.
 
 `color-scheme: light dark` is set on `:root`, and the `<meta name="theme-color">` pair in
 `index.html` mirrors `--surface` for both schemes. The PWA manifest uses the same values.
+
+### Patch accent palette
+
+`patch` is a custom Tailwind palette generated from the icon's stitch color (`#F59E0B`).
+The hue is held near 70° across the ramp, so light steps stay orange instead of drifting
+yellow the way Tailwind's default amber ramp does. Use `bg-patch-500`, `text-patch-800`,
+`border-patch-300`, and so on; the semantic accent tokens above map to these steps.
+
+| Step | Hex | Typical use |
+| --- | --- | --- |
+| `patch-50` | `#fff3e1` | Page-level tint |
+| `patch-100` | `#ffe5c0` | Selection wash, soft badges |
+| `patch-200` | `#ffce8f` | Subtle borders |
+| `patch-300` | `#fab45f` | Dark-mode links and icons |
+| `patch-400` | `#f7a531` | Dark-mode hover |
+| `patch-500` | `#f59e0b` | Primary fill, focus ring |
+| `patch-600` | `#d58800` | Light-mode hover |
+| `patch-700` | `#b17000` | Active/pressed |
+| `patch-800` | `#8a5600` | Light-mode links and icons |
+| `patch-900` | `#6c4302` | High-contrast accent text |
+| `patch-950` | `#412805` | Dark-mode soft background |
+
+The primary button pairs `patch-500` with the icon's navy (`#1E293B`), giving 6.8:1
+contrast. `patch-800` on the light page and `patch-300` on the dark page both clear WCAG
+AA for body text, and the navy-on-amber hover state stays at 5.1:1.
 
 ## Layout
 

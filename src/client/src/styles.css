@@ -23,10 +23,22 @@
   --color-accent: var(--accent-soft);
   --color-accent-foreground: var(--accent-strong);
   --color-destructive: var(--danger);
-  --color-destructive-foreground: var(--on-accent);
+  --color-destructive-foreground: var(--surface);
   --color-border: var(--border);
   --color-input: var(--border-strong);
   --color-ring: var(--accent);
+
+  --color-patch-50: var(--patch-50);
+  --color-patch-100: var(--patch-100);
+  --color-patch-200: var(--patch-200);
+  --color-patch-300: var(--patch-300);
+  --color-patch-400: var(--patch-400);
+  --color-patch-500: var(--patch-500);
+  --color-patch-600: var(--patch-600);
+  --color-patch-700: var(--patch-700);
+  --color-patch-800: var(--patch-800);
+  --color-patch-900: var(--patch-900);
+  --color-patch-950: var(--patch-950);
 
   --radius-sm: 2px;
   --radius-md: var(--radius);
@@ -77,12 +89,28 @@
   --faint: #86867c;
   --border: #dcdcd4;
   --border-strong: #bdbdb2;
-  /* Tailwind amber-500 (matches the logo's #F59E0B stitch) */
-  --accent: #f59e0b;
-  --accent-hover: #d97706;
-  --accent-strong: #92400e;
-  --on-accent: #0b0b09;
-  --accent-soft: #fef3c7;
+
+  /* Custom amber ramp anchored on the icon stitch (#F59E0B). The hue stays
+     near 70° so every step keeps the icon's orange, unlike Tailwind's amber
+     ramp which drifts yellow at lighter steps. */
+  --patch-50: #fff3e1;
+  --patch-100: #ffe5c0;
+  --patch-200: #ffce8f;
+  --patch-300: #fab45f;
+  --patch-400: #f7a531;
+  --patch-500: #f59e0b;
+  --patch-600: #d58800;
+  --patch-700: #b17000;
+  --patch-800: #8a5600;
+  --patch-900: #6c4302;
+  --patch-950: #412805;
+
+  --accent: var(--patch-500);
+  --accent-hover: var(--patch-600);
+  --accent-strong: var(--patch-800);
+  /* Icon navy: text on the amber fill. */
+  --on-accent: #1e293b;
+  --accent-soft: var(--patch-100);
   --ok: #1d6a45;
   --ok-soft: #e2f0e7;
   --warn: #8a5a12;
@@ -110,11 +138,11 @@
     --faint: #85847a;
     --border: #302f2a;
     --border-strong: #47463e;
-    --accent: #fbbf24;
-    --accent-hover: #f59e0b;
-    --accent-strong: #fcd34d;
-    --on-accent: #140d00;
-    --accent-soft: #422006;
+    --accent: var(--patch-500);
+    --accent-hover: var(--patch-400);
+    --accent-strong: var(--patch-300);
+    --on-accent: #1e293b;
+    --accent-soft: var(--patch-950);
     --ok: #7fd6a2;
     --ok-soft: #10291b;
     --warn: #f0c477;
