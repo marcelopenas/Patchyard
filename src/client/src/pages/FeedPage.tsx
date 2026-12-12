@@ -157,7 +157,7 @@ export function FeedPage() {
 
         {actionError ? <div className="form-error">{actionError}</div> : null}
 
-        {feed.isLoading ? (
+        {feed.isLoading || (feed.isFetching && items.length === 0) ? (
           <TableSkeleton rows={10} columns={6} />
         ) : items.length > 0 ? (
           <div
@@ -214,7 +214,7 @@ export function FeedPage() {
           </div>
         ) : null}
 
-        {!feed.isLoading && !feed.isError && items.length === 0 ? (
+        {!feed.isFetching && !feed.isError && items.length === 0 ? (
           <div className="empty-state secondary">
             <h2>Nothing indexed yet</h2>
             <p>
