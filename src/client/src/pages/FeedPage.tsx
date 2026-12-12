@@ -159,7 +159,7 @@ export function FeedPage() {
 
         {feed.isLoading ? (
           <TableSkeleton rows={10} columns={6} />
-        ) : feed.isError ? null : (
+        ) : items.length > 0 ? (
           <div
             data-feed-list
             aria-busy={isPending || feed.isFetching}
@@ -172,7 +172,7 @@ export function FeedPage() {
               onOpen={(item) => setDrawerItem(item)}
             />
           </div>
-        )}
+        ) : null}
 
         {feedUnauthorized ? (
           <div className="empty-state secondary">
@@ -202,7 +202,7 @@ export function FeedPage() {
           </div>
         ) : null}
 
-        {feed.hasNextPage ? (
+        {feed.hasNextPage && !feedUnauthorized ? (
           <div className="load-more">
             <Button
               variant="outline"
