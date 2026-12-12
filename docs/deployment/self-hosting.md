@@ -14,8 +14,8 @@ and the first production deploy. Allow about 20 minutes.
 | --- | --- | --- |
 | [Bun](https://bun.sh/) | ≥ 1.4.5 | Package manager, script runner and the `bunx` command below |
 | Git | any recent | Clone/fork |
-| Cloudflare account | free tier is enough | Worker, D1, KV |
-| GitHub account | free | Repository + OAuth app |
+| Cloudflare account | active account | Worker, D1, KV |
+| GitHub account | active account | Repository + OAuth app |
 
 ```bash
 git clone https://github.com/marcelopenas/Patchyard.git patchyard

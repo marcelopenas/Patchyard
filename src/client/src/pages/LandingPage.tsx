@@ -129,7 +129,6 @@ export function LandingPage() {
 
       <footer className="landing-footer">
         <span>AGPL-3.0-or-later</span>
-        <span>Runs on Cloudflare’s free tier</span>
         <span>No vulnerability details are stored</span>
         <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
           GitHub repository
