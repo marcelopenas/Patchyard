@@ -52,7 +52,7 @@ Set with `wrangler secret put <NAME>` (or `.dev.vars` locally). None of these ma
 | `GITHUB_CLIENT_ID` | required for GitHub sign-in | [GitHub OAuth Apps](https://github.com/settings/developers) → your app → Client ID |
 | `GITHUB_CLIENT_SECRET` | required for GitHub sign-in | Same OAuth App → Generate a new client secret |
 | `SESSION_SECRET` | required today | Generate it: `openssl rand -base64 32` (not obtained from a service) |
-| `GITHUB_API_TOKEN` | required today | [GitHub tokens](https://github.com/settings/tokens) → Generate new token (classic), or [fine-grained](https://github.com/settings/personal-access-tokens/new) with public repositories read-only |
+| `GITHUB_API_TOKEN` | required today | [Fine-grained token](https://github.com/settings/personal-access-tokens/new) (preferred): public repositories read-only + Contents, Issues, Pull requests read; or a classic token with `public_repo` |
 | `ENCRYPTION_KEY` | reserved (M6) | Push payload encryption |
 | `VAPID_PRIVATE_KEY` | reserved (M4+) | Web Push delivery; pair with `VITE_VAPID_PUBLIC_KEY` |
 | `EMAIL_PROVIDER_KEY` | reserved (M5+) | Email delivery |

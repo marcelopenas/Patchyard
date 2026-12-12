@@ -97,12 +97,35 @@ them; GitHub sign-in does not.
 
 ## 5. Create the GitHub API token
 
-All GitHub data reads use the **GraphQL** API, which requires a token.
+All GitHub data reads use the **GraphQL** API, which requires a token. Use a **fine-grained personal
+access token** — it is the least-privilege option and has read-only access to public repositories.
 
-- **Classic token**: GitHub → Settings → Developer settings → Personal access tokens → **Tokens
-  (classic)** → Generate new token. No scopes are required for public repository metadata; add
-  `read:user` only if you want the token to read account details. Avoid `public_repo`/`repo`.
-- **Fine-grained token**: use **Public repositories (read-only)**. No write permissions are needed.
+Create it at **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained
+tokens → Generate new token**:
+
+| Setting | Value |
+| --- | --- |
+| Token name | `patchyard-ingestion` |
+| Expiration | 90 days (set a rotation reminder) |
+| Resource owner | your account |
+| Repository access | **Public repositories (read-only)** |
+| Account permissions | none |
+| Organization permissions | none |
+
+Repository permissions (read-only only):
+
+| Permission | Why |
+| --- | --- |
+| **Metadata** | Mandatory baseline for fine-grained tokens |
+| **Contents** | Reads `.github/security-help.yml` and workflow files |
+| **Issues** | Issue search |
+| **Pull requests** | Repository health (merge rate, review response) |
+
+No write permissions are needed. The Worker sends it as `Authorization: Bearer …`.
+
+A classic token still works as a fallback (`public_repo` scope, or no scopes for public read-only
+data), but it is broader than necessary. Avoid classic tokens with `repo`, `write:*`, or organization
+scopes.
 
 Copy the token into `GITHUB_API_TOKEN`. GraphQL has a 5 000 point/hour budget; the Worker tracks it
 in KV and refuses to spend the last few points. Without a token the ingestion jobs are skipped and
