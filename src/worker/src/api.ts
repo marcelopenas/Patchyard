@@ -1,20 +1,5 @@
-import type {
-  Advisory,
-  Claim,
-  FeedItem,
-  Lead,
-  Notification,
-  Preset,
-  PublicProfile,
-  RepoSummary,
-  Watchlist,
-} from '@patchyard/shared'
-import {
-  decodeFeedCursor,
-  encodeFeedCursor,
-  feedFiltersFromRecord,
-  parseFeedFilters,
-} from '@patchyard/shared'
+import type { Claim, Lead, Notification, Preset, PublicProfile, Watchlist } from '@patchyard/shared'
+import { decodeFeedCursor, feedFiltersFromRecord, parseFeedFilters } from '@patchyard/shared'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from './app-env'
@@ -36,10 +21,11 @@ import {
 } from './lib/api-helpers'
 import { loadUser } from './lib/auth'
 import { createAuth } from './lib/better-auth'
-import { cachedJson } from './lib/cache'
+import { CACHE_TTL, readCached, setCacheHeaders, writeCached } from './lib/cache'
 import { checkRateLimit } from './lib/rate-limit'
-import { buildFeedQuery, FEED_COLUMNS, FEED_SELECT } from './lib/feed-query'
-import { type FeedRow, type RepoRow, rowToFeedItem, rowToHealth, rowToRepo } from './lib/rows'
+import { FEED_COLUMNS } from './lib/feed-query'
+import { loadAdvisories, loadFeed, loadHealth, loadRepo, repoJson } from './lib/public-reads'
+import { type FeedRow, rowToFeedItem, rowToHealth } from './lib/rows'
 
 export const api = new Hono<AppEnv>()
 
@@ -114,26 +100,6 @@ api.use('*', async (c, next) => {
   await next()
 })
 
-function mapFeed(rows: FeedRow[]): FeedItem[] {
-  return rows.map((row) => rowToFeedItem(row, rowToHealth(row)))
-}
-
-async function loadRepoRow(db: D1Database, owner: string, name: string): Promise<RepoRow | null> {
-  return db
-    .prepare(
-      `SELECT id, owner, name, description, language, stars, html_url, topics, archived,
-              external_prs, engagement, min_contributor_tier, health_json, declared_json,
-              pushed_at, fetched_at
-       FROM repos WHERE owner = ? COLLATE NOCASE AND name = ? COLLATE NOCASE`
-    )
-    .bind(owner, name)
-    .first<RepoRow>()
-}
-
-function repoJson(row: RepoRow): RepoSummary {
-  return rowToRepo(row, rowToHealth(row))
-}
-
 api.get('/feed', async (c) => {
   const db = requireDb(c)
   let filters: ReturnType<typeof parseFeedFilters>
@@ -144,56 +110,57 @@ api.get('/feed', async (c) => {
   }
   const offset = decodeFeedCursor(c.req.query('cursor'))
   const user = c.get('user')
-  const { where, order, params, orderParams } = buildFeedQuery(filters, user?.topLanguages ?? [])
+  const cacheKey = `feed:${new URL(c.req.url).search}`
 
-  const load = async () => {
-    const totalRow = await db
-      .prepare(
-        `SELECT COUNT(*) AS count FROM items i JOIN repos r ON r.id = i.repo_id WHERE ${where}`
-      )
-      .bind(...params)
-      .first<{ count: number }>()
-
-    const rows = await db
-      .prepare(`${FEED_SELECT} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
-      .bind(...params, ...orderParams, filters.limit, offset)
-      .all<FeedRow>()
-
-    const total = totalRow?.count ?? 0
-    const items = mapFeed(rows.results)
-    const nextOffset = offset + items.length
-    return {
-      items,
-      total,
-      cursor: nextOffset < total ? encodeFeedCursor(nextOffset) : null,
+  if (!user) {
+    const cached = await readCached<Awaited<ReturnType<typeof loadFeed>>>(c, cacheKey)
+    if (cached) {
+      setCacheHeaders(c, CACHE_TTL.feed, true)
+      return c.json(cached)
     }
+    c.header('Cache-Control', 'no-store')
+    return c.json(
+      { error: 'Sign in to query live data. No cached result exists for these filters.' },
+      401
+    )
   }
 
-  if (user) return c.json(await load())
-  const query = new URL(c.req.url).search
-  return c.json(await cachedJson(c, `feed:${query}`, 30, load))
+  const payload = await loadFeed(db, filters, user.topLanguages ?? [], offset)
+  if (filters.sort !== 'match') {
+    setCacheHeaders(c, CACHE_TTL.feed, false)
+    await writeCached(c, cacheKey, CACHE_TTL.feed, payload)
+  } else {
+    c.header('Cache-Control', 'private, no-store')
+  }
+  return c.json(payload)
 })
 
 api.get('/repos/:owner/:name', async (c) => {
   const db = requireDb(c)
   const owner = c.req.param('owner')
   const name = c.req.param('name')
-  const payload = await cachedJson(
-    c,
-    `repo:${owner.toLowerCase()}/${name.toLowerCase()}`,
-    120,
-    async () => {
-      const repo = await loadRepoRow(db, owner, name)
-      if (!repo) throw new HTTPException(404, { message: 'Repository not found' })
+  const cacheKey = `repo:${owner.toLowerCase()}/${name.toLowerCase()}`
+  const cached = await readCached<Awaited<ReturnType<typeof loadRepo>>>(c, cacheKey)
+  const user = c.get('user')
 
-      const rows = await db
-        .prepare(`${FEED_SELECT} WHERE i.repo_id = ? ORDER BY i.first_seen_at DESC LIMIT 100`)
-        .bind(repo.id)
-        .all<FeedRow>()
-
-      return { repo: repoJson(repo), items: mapFeed(rows.results) }
+  if (!user) {
+    if (cached) {
+      setCacheHeaders(c, CACHE_TTL.repo, true)
+      return c.json(cached)
     }
-  )
+    c.header('Cache-Control', 'no-store')
+    return c.json({ error: 'Sign in to query live data for this repository.' }, 401)
+  }
+
+  if (cached) {
+    setCacheHeaders(c, CACHE_TTL.repo, true)
+    return c.json(cached)
+  }
+
+  const payload = await loadRepo(db, owner, name)
+  if (!payload) throw new HTTPException(404, { message: 'Repository not found' })
+  setCacheHeaders(c, CACHE_TTL.repo, false)
+  await writeCached(c, cacheKey, CACHE_TTL.repo, payload)
   return c.json(payload)
 })
 
@@ -202,73 +169,27 @@ api.get('/advisories', async (c) => {
   const severity = c.req.query('severity')
   const limit = Math.min(Math.max(Number(c.req.query('limit') ?? 50), 1), 100)
   const offset = decodeFeedCursor(c.req.query('cursor'))
-  const clauses = severity ? 'WHERE a.severity = ? COLLATE NOCASE' : ''
-  const params = severity ? [severity] : []
-
   const cacheKey = `advisories:${severity ?? 'all'}:${limit}:${offset}`
+  const cached = await readCached<Awaited<ReturnType<typeof loadAdvisories>>>(c, cacheKey)
+  const user = c.get('user')
 
-  const payload = await cachedJson(c, cacheKey, 60, async () => {
-    const total = await db
-      .prepare(`SELECT COUNT(*) AS count FROM advisories a ${clauses}`)
-      .bind(...params)
-      .first<{ count: number }>()
-
-    const rows = await db
-      .prepare(
-        `SELECT a.id AS advisory_id, a.ghsa_id, a.cve_id, a.summary, a.severity,
-              a.html_url, a.published_at, a.updated_at, a.repo_id,
-              r.id AS id, r.owner, r.name, r.description, r.language, r.stars, r.html_url AS repo_html_url,
-              r.topics, r.archived, r.external_prs, r.engagement, r.min_contributor_tier,
-              r.health_json, r.declared_json, r.pushed_at, r.fetched_at
-       FROM advisories a LEFT JOIN repos r ON r.id = a.repo_id
-       ${clauses}
-       ORDER BY a.published_at DESC LIMIT ? OFFSET ?`
-      )
-      .bind(...params, limit, offset)
-      .all<Record<string, unknown>>()
-
-    const advisories: Advisory[] = rows.results.map((row) => {
-      const repo = row.id
-        ? repoJson({
-            id: row.id as string,
-            owner: row.owner as string,
-            name: row.name as string,
-            description: row.description as string | null,
-            language: row.language as string | null,
-            stars: row.stars as number | null,
-            html_url: (row.repo_html_url as string | null) ?? null,
-            topics: row.topics as string | null,
-            archived: row.archived as number | null,
-            external_prs: row.external_prs as number | null,
-            engagement: row.engagement as string | null,
-            min_contributor_tier: row.min_contributor_tier as number | null,
-            health_json: row.health_json as string | null,
-            declared_json: row.declared_json as string | null,
-            pushed_at: row.pushed_at as string | null,
-            fetched_at: row.fetched_at as string,
-          })
-        : null
-      return {
-        id: row.advisory_id as string,
-        ghsaId: row.ghsa_id as string,
-        cveId: row.cve_id as string | null,
-        summary: row.summary as string,
-        severity: row.severity as string,
-        htmlUrl: row.html_url as string,
-        publishedAt: row.published_at as string,
-        updatedAt: row.updated_at as string,
-        repo,
-      }
-    })
-
-    const totalCount = total?.count ?? 0
-    const nextOffset = offset + advisories.length
-    return {
-      advisories,
-      total: totalCount,
-      cursor: nextOffset < totalCount ? encodeFeedCursor(nextOffset) : null,
+  if (!user) {
+    if (cached) {
+      setCacheHeaders(c, CACHE_TTL.advisories, true)
+      return c.json(cached)
     }
-  })
+    c.header('Cache-Control', 'no-store')
+    return c.json({ error: 'Sign in to query live data for advisories.' }, 401)
+  }
+
+  if (cached) {
+    setCacheHeaders(c, CACHE_TTL.advisories, true)
+    return c.json(cached)
+  }
+
+  const payload = await loadAdvisories(db, severity, limit, offset)
+  setCacheHeaders(c, CACHE_TTL.advisories, false)
+  await writeCached(c, cacheKey, CACHE_TTL.advisories, payload)
   return c.json(payload)
 })
 
@@ -285,6 +206,19 @@ api.get('/me', (c) => c.json({ user: c.get('user') }))
 api.get('/users/:login', async (c) => {
   const db = requireDb(c)
   const login = c.req.param('login')
+  const cacheKey = `profile:${login.toLowerCase()}`
+  const viewer = c.get('user')
+
+  if (!viewer) {
+    const cached = await readCached<{ user: PublicProfile }>(c, cacheKey)
+    if (cached) {
+      setCacheHeaders(c, CACHE_TTL.repo, true)
+      return c.json(cached)
+    }
+    c.header('Cache-Control', 'no-store')
+    return c.json({ error: 'Sign in to query profiles. No cached profile is available.' }, 401)
+  }
+
   const user = await db
     .prepare('SELECT * FROM users WHERE login = ? COLLATE NOCASE')
     .bind(login)
@@ -301,7 +235,7 @@ api.get('/users/:login', async (c) => {
       created_at: string
     }>()
   if (!user) throw new HTTPException(404, { message: 'Profile not found' })
-  const isSelf = c.get('user')?.id === user.id
+  const isSelf = viewer.id === user.id
   if (!user.profile_public && !isSelf) {
     throw new HTTPException(404, { message: 'Profile not found' })
   }
@@ -332,7 +266,14 @@ api.get('/users/:login', async (c) => {
       verifiedContributions: repo.verified,
     })),
   }
-  return c.json({ user: profile })
+  const payload = { user: profile }
+  if (!isSelf) {
+    setCacheHeaders(c, CACHE_TTL.repo, false)
+    await writeCached(c, cacheKey, CACHE_TTL.repo, payload)
+  } else {
+    c.header('Cache-Control', 'private, no-store')
+  }
+  return c.json(payload)
 })
 
 api.on(['GET', 'POST'], '/auth/*', (c) => createAuth(c.env).handler(c.req.raw))
@@ -860,23 +801,18 @@ api.delete('/push/subscribe', async (c) => {
 
 api.get('/health', async (c) => {
   const db = requireDb(c)
-  const payload = await cachedJson(c, 'status:health', 30, async () => {
-    const stats = await db
-      .prepare(
-        `SELECT
-           (SELECT COUNT(*) FROM repos) AS repos,
-           (SELECT COUNT(*) FROM items) AS items,
-           (SELECT COUNT(*) FROM items WHERE state = 'open') AS open_items,
-           (SELECT MAX(last_run) FROM ingest_state) AS last_run`
-      )
-      .first<{ repos: number; items: number; open_items: number; last_run: string | null }>()
-    return {
-      repos: stats?.repos ?? 0,
-      items: stats?.items ?? 0,
-      openItems: stats?.open_items ?? 0,
-      lastRunAt: stats?.last_run ?? null,
-    }
-  })
+  const cached = await readCached<Awaited<ReturnType<typeof loadHealth>>>(c, 'status:health')
+  if (cached) {
+    setCacheHeaders(c, CACHE_TTL.health, true)
+    return c.json(cached)
+  }
+  if (!c.get('user')) {
+    c.header('Cache-Control', 'no-store')
+    return c.json({ error: 'Sign in to query live ingestion status.' }, 401)
+  }
+  const payload = await loadHealth(db)
+  setCacheHeaders(c, CACHE_TTL.health, false)
+  await writeCached(c, 'status:health', CACHE_TTL.health, payload)
   return c.json(payload)
 })
 

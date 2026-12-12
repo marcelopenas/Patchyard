@@ -53,7 +53,7 @@ APP_URL = "http://localhost:5173"
 DECLARED_REPOS = ""
 
 [triggers]
-crons = ["0 */6 * * *"]
+crons = ["0 * * * *"]
 ```
 
 | Setting | Purpose |
@@ -64,7 +64,7 @@ crons = ["0 */6 * * *"]
 | `ASSETS` | Serves `dist/client`; unknown paths rewrite to `index.html` |
 | `APP_URL` | Canonical origin. Better Auth builds redirects and the SPA/OAuth callback URLs from it |
 | `DECLARED_REPOS` | Optional comma-separated `owner/name` list. The `declared` job fetches and applies each repo's `.github/security-help.yml` even before the repo is otherwise indexed |
-| `[triggers] crons` | One ingestion job every 6 hours (`issues`, `advisories`, `health`, `declared`, `matching`) |
+| `[triggers] crons` | Hourly cache refresh + one ingestion job (`issues`, `advisories`, `health`, `declared`, `matching`), rotating every ~5 hours |
 
 ### `APP_URL` format
 
@@ -205,9 +205,9 @@ indexed from detected issues and advisories.
 | Setting | Location |
 | --- | --- |
 | API rate limits (120/min anonymous, 600/min signed in) | `src/worker/src/lib/rate-limit.ts` call site in `src/worker/src/api.ts` |
-| KV cache TTLs (feed 30 s, advisories 60 s, repo 120 s, health 30 s) | `src/worker/src/api.ts` |
+| KV cache TTLs (feed/advisories/health 2 h, repo 1 h) | `src/worker/src/lib/cache.ts` |
 | GitHub budget buffer (5 points) | `src/worker/src/lib/github.ts` |
 | Session lifetime (30 days) | `src/worker/src/lib/better-auth.ts` |
-| Cron schedule | `src/worker/wrangler.toml` |
+| Cron schedule (hourly) | `src/worker/wrangler.toml` |
 
 Changing these is a code change, reviewed like any other.

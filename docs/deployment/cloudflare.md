@@ -38,10 +38,13 @@ The plugin rewrites `directory` to `../client` and `main` to the bundled `index.
 
 ```toml
 [triggers]
-crons = ["0 */6 * * *"]
+crons = ["0 * * * *"]
 ```
 
-Every 6 hours the `scheduled` handler runs one ingestion job, chosen least-recently-run first (`ingest_state` keeps the cursor). One job per invocation means a fresh instance fills its feed within a few invocations.
+Every hour the `scheduled` handler refreshes the public KV cache and runs one ingestion job, chosen
+least-recently-run first (`ingest_state` keeps the cursor). Five jobs rotate hourly, so each source
+refreshes about every five hours; the issues job paces GitHub searches to stay under the search
+rate limit.
 
 ## Local development
 

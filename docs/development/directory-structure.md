@@ -142,7 +142,7 @@ src/worker/
 - **Rate limits / cache**: `lib/rate-limit.ts` and `lib/cache.ts` use the `KV` binding; both fail open when KV is unavailable.
 - **Secrets** (`GITHUB_CLIENT_SECRET`, `SESSION_SECRET`, `GITHUB_API_TOKEN`, `ENCRYPTION_KEY`, `VAPID_PRIVATE_KEY`, `EMAIL_PROVIDER_KEY`) set with `wrangler secret put` or `.dev.vars` locally.
 - **Assets** binding serves `dist/client/` in production; SPAs rewrite unknown paths to `index.html`, and the Worker also falls back to `ASSETS` for navigation requests.
-- **Cron**: `0 */6 * * *` → `scheduled` handler runs one ingestion job per invocation (least-recently-run first, cursor in `ingest_state`).
+- **Cron**: `0 * * * *` → `scheduled` handler refreshes the public KV cache, then runs one ingestion job per invocation (least-recently-run first, cursor in `ingest_state`).
 - **Tests** use `src/worker/test/d1.ts` — a real SQLite schema with all migrations applied, not mocks.
 
 ---

@@ -4,7 +4,7 @@ icon: lucide/rocket
 
 # Patchyard
 
-Patchyard (OSS Security Matchmaker) matches open-source projects that need security help with security engineers who want to contribute and earn verifiable recognition. It is a free, open-source web app: a dense, keyboard-friendly interface that unifies discovery, advisory feeds, repository health signals, watchlists, notifications and contributor recognition — running on Cloudflare's free tier.
+Patchyard (OSS Security Matchmaker) matches open-source projects that need security help with security engineers who want to contribute and earn verifiable recognition. It is an open-source web app: a dense, keyboard-friendly interface that unifies discovery, advisory feeds, repository health signals, watchlists, notifications and contributor recognition.
 
 !!! warning "Status"
 

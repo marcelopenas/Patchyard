@@ -2,6 +2,7 @@ import { hashPassword } from 'better-auth/crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { AppBindings } from '../src/app-env'
 import { app } from '../src/index'
+import { warmPublicCache } from '../src/lib/warm-cache'
 import { createTestDb } from './d1'
 
 const now = Date.now()
@@ -25,6 +26,7 @@ const health = (lastCommitDays: number, medianResponseDays: number) =>
 
 let db: D1Database
 let env: AppBindings
+let authHeaders: Record<string, string>
 
 async function seed() {
   const run = (sql: string, ...values: unknown[]) =>
@@ -155,6 +157,7 @@ beforeEach(async () => {
     )
     .bind(await hashPassword(TEST_PASSWORD))
     .run()
+  authHeaders = await signIn()
 })
 
 function memoryKv(): KVNamespace {
@@ -243,7 +246,7 @@ describe('service health', () => {
 
 describe('feed API', () => {
   it('returns open items with repository data', async () => {
-    const res = await request('/api/feed')
+    const res = await request('/api/feed', {}, authHeaders)
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       items: Array<{ id: string; repo: { fullName: string }; healthState: string }>
@@ -256,54 +259,68 @@ describe('feed API', () => {
   })
 
   it('filters by language, kind, query, health and tier', async () => {
-    const byLanguage = (await (await request('/api/feed?languages=Rust')).json()) as {
+    const byLanguage = (await (
+      await request('/api/feed?languages=Rust', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
     expect(byLanguage.items.map((item) => item.id).sort()).toEqual(['i1', 'i2'])
 
-    const byKind = (await (await request('/api/feed?kinds=github-issue')).json()) as {
+    const byKind = (await (
+      await request('/api/feed?kinds=github-issue', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
     expect(byKind.items.map((item) => item.id).sort()).toEqual(['i2', 'i3'])
 
-    const byQuery = (await (await request('/api/feed?q=oauth')).json()) as {
+    const byQuery = (await (await request('/api/feed?q=oauth', {}, authHeaders)).json()) as {
       items: Array<{ id: string }>
     }
     expect(byQuery.items.map((item) => item.id)).toEqual(['i2'])
 
-    const byHealth = (await (await request('/api/feed?health=dormant')).json()) as {
+    const byHealth = (await (
+      await request('/api/feed?health=dormant', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
     expect(byHealth.items.map((item) => item.id)).toEqual(['i3'])
 
-    const byActive = (await (await request('/api/feed?health=active')).json()) as {
+    const byActive = (await (await request('/api/feed?health=active', {}, authHeaders)).json()) as {
       items: Array<{ id: string }>
     }
     expect(byActive.items.map((item) => item.id).sort()).toEqual(['i1', 'i2', 'i4'])
 
-    const byActivity = (await (await request('/api/feed?activityDays=30')).json()) as {
+    const byActivity = (await (
+      await request('/api/feed?activityDays=30', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
     expect(byActivity.items.map((item) => item.id).sort()).toEqual(['i1', 'i2', 'i4'])
 
-    const byExternalPrs = (await (await request('/api/feed?externalPrs=1')).json()) as {
+    const byExternalPrs = (await (
+      await request('/api/feed?externalPrs=1', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
     expect(byExternalPrs.items.map((item) => item.id).sort()).toEqual(['i1', 'i2', 'i4'])
 
-    const byStars = (await (await request('/api/feed?starsMin=1000&starsMax=2000')).json()) as {
+    const byStars = (await (
+      await request('/api/feed?starsMin=1000&starsMax=2000', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
     expect(byStars.items.map((item) => item.id).sort()).toEqual(['i1', 'i2'])
 
-    const byTier = (await (await request('/api/feed?minTier=2')).json()) as {
+    const byTier = (await (await request('/api/feed?minTier=2', {}, authHeaders)).json()) as {
       items: Array<{ id: string }>
     }
     expect(byTier.items.map((item) => item.id)).toEqual(['i3'])
   })
 
   it('sorts and paginates with an opaque cursor', async () => {
-    const first = (await (await request('/api/feed?limit=2&sort=stars')).json()) as {
+    const first = (await (
+      await request('/api/feed?limit=2&sort=stars', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
       total: number
       cursor: string | null
@@ -312,21 +329,21 @@ describe('feed API', () => {
     expect(first.cursor).toBeTruthy()
 
     const second = (await (
-      await request(`/api/feed?limit=2&sort=stars&cursor=${first.cursor}`)
+      await request(`/api/feed?limit=2&sort=stars&cursor=${first.cursor}`, {}, authHeaders)
     ).json()) as { items: Array<{ id: string }>; cursor: string | null }
     expect(second.items.map((item) => item.id)).toEqual(['i4', 'i3'])
     expect(second.cursor).toBeNull()
   })
 
   it('rejects invalid filters', async () => {
-    const res = await request('/api/feed?sort=ranked')
+    const res = await request('/api/feed?sort=ranked', {}, authHeaders)
     expect(res.status).toBe(400)
   })
 })
 
 describe('repository and advisory API', () => {
   it('returns a repository with its items', async () => {
-    const res = await request('/api/repos/acme/auth')
+    const res = await request('/api/repos/acme/auth', {}, authHeaders)
     expect(res.status).toBe(200)
     const body = (await res.json()) as { repo: { fullName: string }; items: unknown[] }
     expect(body.repo.fullName).toBe('acme/auth')
@@ -334,11 +351,11 @@ describe('repository and advisory API', () => {
   })
 
   it('returns 404 for an unknown repository', async () => {
-    expect((await request('/api/repos/nope/nope')).status).toBe(404)
+    expect((await request('/api/repos/nope/nope', {}, authHeaders)).status).toBe(404)
   })
 
   it('lists advisories', async () => {
-    const res = await request('/api/advisories')
+    const res = await request('/api/advisories', {}, authHeaders)
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       advisories: Array<{ ghsaId: string; severity: string }>
@@ -361,11 +378,33 @@ describe('sessions and account API', () => {
 
   it('exposes rate-limit headers and caches public advisories', async () => {
     env = { ...env, KV: memoryKv() }
-    const first = await request('/api/advisories')
-    expect(first.headers.get('ratelimit-limit')).toBe('120')
+    const first = await request('/api/advisories', {}, authHeaders)
+    expect(first.headers.get('ratelimit-limit')).toBe('600')
     expect(first.headers.get('x-cache')).toBe('MISS')
     const second = await request('/api/advisories')
+    expect(second.status).toBe(200)
+    expect(second.headers.get('ratelimit-limit')).toBe('120')
     expect(second.headers.get('x-cache')).toBe('HIT')
+  })
+
+  it('warms the public cache for anonymous readers', async () => {
+    env = { ...env, KV: memoryKv() }
+    await warmPublicCache(env)
+
+    const feed = await request('/api/feed')
+    expect(feed.status).toBe(200)
+    expect(feed.headers.get('x-cache')).toBe('HIT')
+
+    const advisories = await request('/api/advisories')
+    expect(advisories.status).toBe(200)
+    expect(advisories.headers.get('x-cache')).toBe('HIT')
+  })
+
+  it('serves anonymous data only from cache', async () => {
+    expect((await request('/api/feed')).status).toBe(401)
+    expect((await request('/api/advisories')).status).toBe(401)
+    expect((await request('/api/repos/acme/auth')).status).toBe(401)
+    expect((await request('/api/users/alice')).status).toBe(401)
   })
 
   it('signs up with email and password through better-auth', async () => {
@@ -479,12 +518,30 @@ describe('sessions and account API', () => {
 })
 
 describe('public profile API', () => {
-  it('hides the email from visitors but returns it to the owner', async () => {
-    const anon = (await (await request('/api/users/alice')).json()) as { user: { email: string } }
-    expect(anon.user.email).toBe('')
+  it('gates anonymous profiles but hides email from authenticated visitors', async () => {
+    env = { ...env, KV: memoryKv() }
 
-    const headers = await signIn()
-    const self = (await (await request('/api/users/alice', {}, headers)).json()) as {
+    const anon = await request('/api/users/bob')
+    expect(anon.status).toBe(401)
+
+    await db
+      .prepare(
+        `INSERT INTO users (id, login, email, profile_public)
+         VALUES ('u2', 'bob', 'bob@example.com', 1)`
+      )
+      .run()
+
+    const viaAlice = (await (await request('/api/users/bob', {}, authHeaders)).json()) as {
+      user: { email: string }
+    }
+    expect(viaAlice.user.email).toBe('')
+
+    const cachedAnon = (await (await request('/api/users/bob')).json()) as {
+      user: { email: string }
+    }
+    expect(cachedAnon.user.email).toBe('')
+
+    const self = (await (await request('/api/users/alice', {}, authHeaders)).json()) as {
       user: { email: string }
     }
     expect(self.user.email).toBe('alice@example.com')

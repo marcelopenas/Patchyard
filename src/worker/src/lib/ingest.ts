@@ -7,6 +7,12 @@ import { computeHealth } from './health'
 import { upsertItem, upsertRepo } from './store'
 
 const JOBS = ['issues', 'advisories', 'health', 'declared', 'matching'] as const
+
+// GitHub search allows 30 requests/minute. The issues job makes up to 50
+// searches, so pace them instead of bursting into a secondary rate limit.
+const SEARCH_DELAY_MS = 2200
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export type JobName = (typeof JOBS)[number]
 
 const SEARCH_LANGUAGES = [
@@ -155,7 +161,7 @@ async function refreshIssues(
   const languageIndex = Math.min(Number(cursor.languageIndex ?? 0), SEARCH_LANGUAGES.length - 1)
   const language = SEARCH_LANGUAGES[languageIndex]
 
-  for (const labelQuery of SEARCH_LABELS) {
+  for (const [index, labelQuery] of SEARCH_LABELS.entries()) {
     const query = `is:issue is:open archived:false ${labelQuery} language:"${language}"`
     const result = await client.searchIssues(query, 30)
     for (const issue of result.items) {
@@ -181,6 +187,7 @@ async function refreshIssues(
         updatedAt: issue.updatedAt,
       })
     }
+    if (index < SEARCH_LABELS.length - 1) await sleep(SEARCH_DELAY_MS)
   }
 
   return { languageIndex: (languageIndex + 1) % SEARCH_LANGUAGES.length }

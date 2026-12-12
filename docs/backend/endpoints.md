@@ -6,7 +6,7 @@ icon: lucide/route
 
 The complete API surface of the Worker (`src/worker/src/api.ts`, mounted at `/api`). Unless marked public, endpoints require a session cookie issued by Better Auth; every **mutating** application endpoint (`POST`/`PUT`/`PATCH`/`DELETE`) also requires the `x-patchyard-request: 1` header. Better Auth's own `/api/auth/*` routes are exempt from that header and use Better Auth's origin checks instead.
 
-Public reads are cached in KV (30–120 s) and rate-limited per identity: **120 requests/minute** anonymously and **600 requests/minute** signed in. Responses carry `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `X-Cache` headers; exceeding the budget returns `429` with `Retry-After`.
+Anonymous data reads are **cache-only**: the Worker serves them from KV and never runs a fresh D1 query. If no cached payload exists for the requested filters/path, it returns `401` and the SPA asks the visitor to sign in. Signed-in requests may query D1 (subject to rate limits), and public payloads are written back to the cache. The cache is refreshed hourly by a scheduled job (feed, advisories and health) with 1–2 hour TTLs. Responses carry `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `X-Cache` headers; per-identity limits are **120 requests/minute** anonymously and **600 requests/minute** signed in.
 
 ## Feed & content (public reads)
 

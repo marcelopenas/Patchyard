@@ -19,8 +19,6 @@ Patchyard is a filterable aggregator for unassigned security issues across open-
 
 - **Keyboard-First Interface:** Built with a dense, high-contrast layout and full keyboard navigation for fast triage.
 
-- **Zero-Cost Infrastructure:** Designed to run completely free on Cloudflare's free tier and GitHub's free plan.
-
 > [!NOTE]
 > **Authentication & Privacy:** Sign in with a normal email and password or with GitHub (both handled by [Better Auth](https://better-auth.com)). GitHub OAuth requests only minimal read-only scopes (`read:user`, `user:email`) and never write access to your repositories, gists, or organizations. Passwords are hashed by Better Auth; provider tokens stay server-side, encrypted with `SESSION_SECRET`.
 

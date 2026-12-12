@@ -13,7 +13,8 @@ All routes live under `/api/*` (see [Endpoints](endpoints.md)). The app is a sta
 - **Auth middleware** resolves the Better Auth session (`auth.api.getSession`) on every request and loads the application user from `users`. Methods are email/password and GitHub OAuth; GitHub tokens are stored by Better Auth in the `accounts` table and never exposed to the SPA. Anonymous requests to protected routes get `401`; GitHub sign-in is unavailable when its credentials are unset, while email/password sign-in still works.
 - **CSRF guard**: mutating application endpoints require the `x-patchyard-request: 1` header in addition to the session cookie. The SPA's `api` client adds it automatically. Better Auth's `/api/auth/*` routes are exempt and protected by its own origin checks.
 - **Rate limiting** (`src/worker/src/lib/rate-limit.ts`): a KV-backed fixed-window counter keyed by user id (600/min) or `CF-Connecting-IP` (120/min). Responses expose `RateLimit-*` headers and `429` + `Retry-After` when exhausted.
-- **Response caching** (`src/worker/src/lib/cache.ts`): public read payloads (`/feed` for anonymous visitors, `/advisories`, `/repos/*`, `/health`) are cached in KV with short TTLs and `Cache-Control: public`. Authenticated feed requests bypass the shared cache because the `match` sort uses the viewer's languages.
+- **Anonymous reads are cache-only.** Public GETs (`/feed`, `/advisories`, `/repos/*`, `/users/*`, `/health`) read KV for signed-out visitors and return `401` on a miss instead of querying D1. Signed-in requests can query D1 and refresh the public cache.
+- **Response caching** (`src/worker/src/lib/cache.ts`): public payloads are stored in KV with `Cache-Control: public` and 1–2 hour TTLs. The hourly `warmPublicCache` job (`src/worker/src/lib/warm-cache.ts`) refreshes the default feed, advisories and health entries. Authenticated feed requests with `sort=match` stay private because ranking uses the viewer's languages; other sorts also populate the public cache.
 
 Static assets are **not** served by the fetch handler — the `[assets]` binding (`dist/client/`) serves the SPA directly and rewrites unknown paths to `index.html`. For navigation requests the Worker also falls back to `ASSETS`, so deep links such as `/feed` work in dev and preview; the Worker only executes code for `/api/*` and that fallback.
 
@@ -21,20 +22,23 @@ Static assets are **not** served by the fetch handler — the `[assets]` binding
 
 ```toml
 [triggers]
-crons = ["0 */6 * * *"]
+crons = ["0 * * * *"]
 ```
 
-Each invocation runs **one** job, chosen least-recently-run first from `JOBS` (`src/worker/src/lib/ingest.ts`):
+Each hourly invocation first refreshes the public cache, then runs **one** ingestion job, chosen
+least-recently-run first from `JOBS` (`src/worker/src/lib/ingest.ts`). Five jobs rotate hourly, so
+each source refreshes about every five hours. The issues job paces GitHub searches at roughly
+27/minute to stay under the 30/minute search limit.
 
 | Job | What it does |
 | --- | --- |
-| `issues` | Searches GitHub for open security-labelled issues (starts a fresh database populating) |
+| `issues` | Searches GitHub for open security-labelled issues (starts a fresh database populating), paced for GitHub search limits |
 | `advisories` | Imports GitHub Security Advisories and links them to repos |
 | `health` | Recomputes repository health |
 | `declared` | Re-reads `.github/security-help.yml` for tracked repos and any `DECLARED_REPOS` entries |
 | `matching` | Turns items matching a user's presets/watchlists into in-app notifications; reads D1 only |
 
-Each job records its cursor and last-run timestamp in `ingest_state`, so the next invocation resumes where it stopped. In production this self-populates within a few invocations of deploy.
+Each job records its cursor and last-run timestamp in `ingest_state`, so the next invocation resumes where it stopped. A fresh production deployment self-populates over roughly one five-hour cycle after the first cron.
 
 ## Bindings
 

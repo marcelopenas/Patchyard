@@ -14,8 +14,8 @@ and the first production deploy. Allow about 20 minutes.
 | --- | --- | --- |
 | [Bun](https://bun.sh/) | ≥ 1.4.5 | Package manager, script runner and the `bunx` command below |
 | Git | any recent | Clone/fork |
-| Cloudflare account | free tier is enough | Worker, D1, KV |
-| GitHub account | free | Repository + OAuth app |
+| Cloudflare account | active account | Worker, D1, KV |
+| GitHub account | active account | Repository + OAuth app |
 
 ```bash
 git clone https://github.com/marcelopenas/Patchyard.git patchyard
@@ -218,10 +218,10 @@ curl https://patchyard.marcelopenas.workers.dev/api/config
 - `/health` → `{"status":"ok",...}`
 - `/api/config` → `{"githubAuth":true,"emailPassword":true}`
 - Open the site, sign in with GitHub or email/password, and load `/feed`.
-- The feed fills from the cron rotation (one job every 6 hours, five jobs total), so a brand-new
-  deployment can take up to ~30 hours to look full. Local `bun run ingest:local` is the fast path for
-  testing; in production the `DECLARED_REPOS` and `GITHUB_API_TOKEN` values do the same work on each
-  cron pass.
+- The feed fills from the hourly cron rotation (one job per hour, five jobs total), so a brand-new
+  deployment can take about five hours to look full. The same cron refreshes the anonymous cache
+  every hour. Local `bun run ingest:local` is the fast path for testing; in production
+  `DECLARED_REPOS` and `GITHUB_API_TOKEN` do the same work on each pass.
 
 ## 9. Optional: publish the docs site
 
