@@ -47,12 +47,12 @@ See [Configuration](configuration.md) for the full inventory, including client e
 
 Set with `wrangler secret put <NAME>` (or `.dev.vars` locally). None of these may appear in committed files, logs, or client-visible bundles — the SPA never needs them.
 
-| Secret | Status | Notes |
+| Secret | Status | Source |
 | --- | --- | --- |
-| `GITHUB_CLIENT_ID` | required for GitHub sign-in | GitHub OAuth App client ID (email/password works without it) |
-| `GITHUB_CLIENT_SECRET` | required for GitHub sign-in | GitHub OAuth App client secret |
-| `SESSION_SECRET` | required today | Better Auth secret: signs sessions, cookies and OAuth state. `openssl rand -base64 32` |
-| `GITHUB_API_TOKEN` | required today | GraphQL token for ingestion and repository declaration lookups. Read-only PAT or GitHub Developer Program token; no write scopes. GraphQL has no anonymous access |
+| `GITHUB_CLIENT_ID` | required for GitHub sign-in | [GitHub OAuth Apps](https://github.com/settings/developers) → your app → Client ID |
+| `GITHUB_CLIENT_SECRET` | required for GitHub sign-in | Same OAuth App → Generate a new client secret |
+| `SESSION_SECRET` | required today | Generate it: `openssl rand -base64 32` (not obtained from a service) |
+| `GITHUB_API_TOKEN` | required today | [GitHub tokens](https://github.com/settings/tokens) → Generate new token (classic), or [fine-grained](https://github.com/settings/personal-access-tokens/new) with public repositories read-only |
 | `ENCRYPTION_KEY` | reserved (M6) | Push payload encryption |
 | `VAPID_PRIVATE_KEY` | reserved (M4+) | Web Push delivery; pair with `VITE_VAPID_PUBLIC_KEY` |
 | `EMAIL_PROVIDER_KEY` | reserved (M5+) | Email delivery |

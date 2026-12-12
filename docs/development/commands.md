@@ -21,10 +21,12 @@ npm does **not** replace Bun here: installs still go through `bun install` (the 
 
 | Command | What it does |
 | --- | --- |
-| `bun run dev` | Vite dev server with the Worker inside it (`:5173`) |
+| `bun run dev` | One command: hooks + local D1 migrations + Vite with the Worker in-process (`:5173`, HMR) |
 | `bun run dev:client` | Vite dev server (SPA + Worker via the Cloudflare plugin) |
 | `bun run dev:worker` | `wrangler dev` for the Worker alone (`:8787`) |
-| `bun run dev:local` | One-command bootstrap: install → hooks → local D1 migrations → dev server (`scripts/dev.mjs`) |
+| `bun run dev:local` | First-run bootstrap: install → hooks → local D1 migrations → dev server (`scripts/dev.mjs`) |
+| `bun run dev:docs` | Zensical docs preview with auto-rebuild (`:8000`) |
+| `bun run dev:all` | App dev server + docs preview together, both auto-refreshing |
 | `bun run preview` | Build, then preview the production Worker bundle locally |
 | `bun run ingest:local` | Trigger all five ingestion jobs once against local D1 (`scripts/ingest-local.mjs`) |
 | `bun run db:migrate:local` | Apply `migrations/*.sql` to the local D1 |
