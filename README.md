@@ -31,11 +31,12 @@ Ensure you have [Bun](https://bun.sh/) v1.4+ (package manager and runtime) and [
 ```bash
 bun install        # install all workspaces
 bun run db:migrate:local   # apply migrations to the local D1 database
-bun run dev        # Vite dev server (SPA + Worker, one origin)
+bun run dev        # hooks + local D1 + Vite (SPA + Worker HMR, one origin)
 bun run typecheck
 bun run test
 bun run build
-bun run dev:local  # one-command alternative: install, migrate local D1, start the dev server
+bun run dev:local  # first-run bootstrap: install, hooks, migrate local D1, start dev
+bun run dev:all    # app dev server + docs preview, both auto-refreshing
 bun run ingest:local  # trigger all ingestion jobs once against the local worker (fills the feed)
 bun run check      # CI-parity verification: install, migrate, lint, format, typecheck, test, build
 ```

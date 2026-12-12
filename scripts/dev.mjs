@@ -19,8 +19,8 @@ const flags = new Set(args)
 if (flags.has('--help') || flags.has('-h')) {
   console.log(`Usage: bun scripts/dev.mjs [--check] [--skip-install]
 
-  (no flags)     bun install, apply local D1 migrations, then start the Vite dev server
-                 (http://localhost:5173) with the Worker running inside it
+  (no flags)     bun install, install git hooks, apply local D1 migrations, then start
+                 the Vite dev server (http://localhost:5173) with the Worker inside it
   --check        bun install, apply local D1 migrations, then run the CI-equivalent
                  verification suite: oxlint, oxfmt, typecheck, test, build
   --skip-install skip bun install
@@ -73,4 +73,4 @@ if (flags.has('--check')) {
 }
 
 console.log('\nStarting Patchyard locally:\n  app  http://localhost:5173\n')
-run('dev server', bun, ['run', 'dev'])
+run('dev server', bun, ['run', 'dev:client'])

@@ -20,6 +20,8 @@ bun run dev:local
 3. `bun run db:migrate:local` — applies every file in `migrations/*.sql` to the local D1 database
 4. Starts the Vite dev server at <http://localhost:5173>. The Cloudflare Vite plugin runs the Worker (Hono API, cron handler and static assets) inside the same server, so the SPA and API share one origin and one HMR session. Local D1 state lives in `src/worker/.wrangler/state/`.
 
+For day-to-day work, `bun run dev` (or `npm run dev`) is the single command: it installs the hooks, applies pending local D1 migrations, then starts the same Vite/Worker server with HMR. Use `bun run dev:all` to run the app and the Zensical docs preview together; use `bun run dev:docs` for the docs alone (`http://localhost:8000`).
+
 ## CI-parity verification
 
 ```bash

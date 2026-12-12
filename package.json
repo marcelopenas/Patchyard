@@ -12,7 +12,7 @@
   "type": "module",
   "scripts": {
     "clean": "rimraf node_modules dist .wrangler src/worker/.wrangler",
-    "dev": "bun run dev:client",
+    "dev": "bun scripts/dev.mjs --skip-install",
     "dev:client": "bun run --filter @patchyard/client dev",
     "dev:worker": "bun run --filter @patchyard/worker dev",
     "preview": "bun run --filter @patchyard/client preview",
@@ -33,6 +33,8 @@
     "wrangler:upload": "bun run --filter @patchyard/worker wrangler:upload",
     "db:migrate:local": "bun run --filter @patchyard/worker db:migrate:local",
     "dev:local": "bun scripts/dev.mjs",
+    "dev:docs": "uv tool run zensical serve",
+    "dev:all": "bun run --parallel dev dev:docs",
     "ingest:local": "bun scripts/ingest-local.mjs",
     "check": "bun scripts/dev.mjs --check",
     "hooks:install": "lefthook install"

@@ -87,7 +87,9 @@ Always run: **linters, tests, formatters, pre-commit hooks**.
 
 ```bash
 bun install                 # install all workspaces
-bun run dev                 # Vite dev server (SPA + Worker in one origin)
+bun run dev                 # hooks + local D1 + Vite dev server (SPA + Worker HMR)
+bun run dev:all             # app dev server + docs preview, both auto-refreshing
+bun run dev:docs            # Zensical docs preview only
 bun run dev:local           # one-command: install, migrate local D1, start the dev server (scripts/dev.mjs)
 bun run check               # CI-parity verification: install, migrate, lint, typecheck, test, build
 bun run build               # Vite build (SPA + Worker) then worker dry-run deploy check
