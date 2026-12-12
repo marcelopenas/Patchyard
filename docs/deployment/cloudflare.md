@@ -41,8 +41,10 @@ The plugin rewrites `directory` to `../client` and `main` to the bundled `index.
 crons = ["0 * * * *"]
 ```
 
-Every hour the `scheduled` handler refreshes the public KV cache and runs one ingestion job, chosen
-least-recently-run first (`ingest_state` keeps the cursor). Five jobs rotate hourly, so each source
+Cloudflare **Cron Triggers** invoke the Worker's `scheduled()` handler every hour: it refreshes the
+public KV cache and runs one ingestion job, chosen least-recently-run first (`ingest_state` keeps the
+cursor). Cron invocations have a 15-minute wall-clock limit; the paced issues job takes about two
+minutes. Five jobs rotate hourly, so each source
 refreshes about every five hours; the issues job paces GitHub searches to stay under the search
 rate limit.
 
