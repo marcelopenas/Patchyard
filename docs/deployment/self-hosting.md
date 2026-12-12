@@ -218,10 +218,10 @@ curl https://patchyard.marcelopenas.workers.dev/api/config
 - `/health` → `{"status":"ok",...}`
 - `/api/config` → `{"githubAuth":true,"emailPassword":true}`
 - Open the site, sign in with GitHub or email/password, and load `/feed`.
-- The feed fills from the cron rotation (one job every 6 hours, five jobs total), so a brand-new
-  deployment can take up to ~30 hours to look full. Local `bun run ingest:local` is the fast path for
-  testing; in production the `DECLARED_REPOS` and `GITHUB_API_TOKEN` values do the same work on each
-  cron pass.
+- The feed fills from the hourly cron rotation (one job per hour, five jobs total), so a brand-new
+  deployment can take about five hours to look full. The same cron refreshes the anonymous cache
+  every hour. Local `bun run ingest:local` is the fast path for testing; in production
+  `DECLARED_REPOS` and `GITHUB_API_TOKEN` do the same work on each pass.
 
 ## 9. Optional: publish the docs site
 

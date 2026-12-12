@@ -10,14 +10,15 @@ How open security work moves from GitHub into the feed, and how the SPA queries 
 
 ```mermaid
 flowchart LR
-  Cron[Scheduled Worker<br/>every 6 hours] --> Jobs[Ingestion jobs]
+  Cron[Scheduled Worker<br/>hourly] --> Cache[Public cache refresh]
+  Cron --> Jobs[Ingestion jobs]
   Jobs --> GitHub[GitHub GraphQL]
   GitHub --> D1[(D1)]
   D1 --> API[Hono /api/feed]
   API --> SPA[React feed]
 ```
 
-The Worker's `scheduled` handler runs one job per invocation, choosing the least-recently-run job, and records its cursor in `ingest_state` so the next run resumes where the last one stopped.
+Each hour the Worker's `scheduled` handler refreshes the anonymous cache, then runs one ingestion job, choosing the least-recently-run job and recording its cursor in `ingest_state` so the next run resumes where the last one stopped. Five jobs rotate hourly, so each source refreshes about every five hours; GitHub searches are paced under the 30/minute search limit.
 
 | Job | What it refreshes |
 | --- | --- |
@@ -147,7 +148,7 @@ This calls the local scheduled handler five times (one job per invocation, least
 GITHUB_API_TOKEN=ghp_...
 ```
 
-Then re-run `bun run ingest:local`; the `health` job computes repository health on its next pass. Without a token the GitHub jobs are skipped and only `matching` runs. Check progress with `GET /api/health`; `lastRunAt` reflects the most recent completed job. Cron runs the same jobs every 6 hours in production, so a deployed instance populates itself.
+Then re-run `bun run ingest:local`; the `health` job computes repository health on its next pass. Without a token the GitHub jobs are skipped and only `matching` runs. Check progress with `GET /api/health`; `lastRunAt` reflects the most recent completed job. Cron runs the same jobs hourly in production, so a deployed instance populates itself within roughly five hours.
 
 !!! tip "Empty state"
 

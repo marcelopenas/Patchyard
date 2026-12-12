@@ -7,6 +7,7 @@ import { trimTrailingSlash } from 'hono/trailing-slash'
 import { api } from './api'
 import type { AppBindings, AppEnv } from './app-env'
 import { runIngestion } from './lib/ingest'
+import { warmPublicCache } from './lib/warm-cache'
 
 export const app = new Hono<AppEnv>()
 
@@ -59,6 +60,11 @@ app.onError((error, c) => {
 export default {
   fetch: app.fetch,
   scheduled: (controller: ScheduledController, env: AppBindings, ctx: ExecutionContext) => {
+    ctx.waitUntil(
+      warmPublicCache(env).catch((error) => {
+        console.error('Public cache warm failed', error)
+      })
+    )
     ctx.waitUntil(
       runIngestion(env).catch((error) => {
         console.error('Scheduled ingestion failed', error)

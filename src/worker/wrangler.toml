@@ -27,4 +27,4 @@ APP_URL = "http://localhost:5173"
 DECLARED_REPOS = ""
 
 [triggers]
-crons = ["0 */6 * * *"]
+crons = ["0 * * * *"]
