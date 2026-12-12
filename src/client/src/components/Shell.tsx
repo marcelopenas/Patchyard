@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { Bell, BookOpen, Bug, Github, ListChecks, Settings, ShieldCheck, User } from 'lucide-react'
@@ -189,8 +190,16 @@ export function Shell() {
             <Link to="/settings" className="icon-button" aria-label="Settings">
               <Settings size={16} aria-hidden />
             </Link>
-            {user ? (
-              <div className="user-menu">
+            {me.isPending ? (
+              <div className="user-menu" aria-hidden="true">
+                <span className="user-link">
+                  <Skeleton className="size-[22px] rounded-full" />
+                  <Skeleton className="h-3 w-20" />
+                </span>
+                <Skeleton className="h-3 w-10" />
+              </div>
+            ) : user ? (
+              <div className="user-menu animate-in fade-in duration-150">
                 <Link to="/u/$login" params={{ login: user.login }} className="user-link">
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt="" width={22} height={22} className="avatar" />
@@ -209,7 +218,7 @@ export function Shell() {
                 </button>
               </div>
             ) : (
-              <Button asChild>
+              <Button asChild className="animate-in fade-in duration-150">
                 <a href={loginUrl()}>Sign in</a>
               </Button>
             )}
