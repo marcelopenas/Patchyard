@@ -40,6 +40,17 @@ each source refreshes about every five hours. The issues job paces GitHub search
 
 Each job records its cursor and last-run timestamp in `ingest_state`, so the next invocation resumes where it stopped. A fresh production deployment self-populates over roughly one five-hour cycle after the first cron.
 
+### Scheduling service and limits
+
+The scheduler is **Cloudflare Cron Triggers** configured under `[triggers] crons` in `wrangler.toml`; it invokes the Worker's `scheduled()` handler directly. There is no external cron service, queue or Durable Object involved. Cron triggers run in UTC.
+
+- **24 invocations/day** at `0 * * * *`; each invocation warms the KV cache and runs one ingestion job.
+- **15-minute wall-clock limit** per Cron Trigger invocation. The slowest job is `issues`: up to 50 paced searches at ~2.2 s spacing (~110 s), well inside the limit. `ctx.waitUntil()` tasks settle before the invocation completes.
+- **GitHub limits:** GraphQL has 5,000 points/hour; search is capped at 30 requests/minute, so the issues job paces requests at roughly 27/minute. KV stores a budget snapshot and the client refuses to spend the last five points.
+- **Cloudflare usage:** 24 scheduled invocations/day plus D1 and KV operations, comfortably within the free tier.
+
+Local runs use the same handler through `curl http://localhost:8787/cdn-cgi/local/scheduled` or `bun run ingest:local`. In production, past runs are visible under **Workers → patchyard → Settings → Trigger Events**, and logs under Workers Logs.
+
 ## Bindings
 
 | Binding | Kind | Used for |
