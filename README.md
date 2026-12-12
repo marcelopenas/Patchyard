@@ -15,7 +15,7 @@ Patchyard is a filterable aggregator for unassigned security issues across open-
 
 - **Watchlists & Notifications:** Track specific repositories, stacks, or labels and receive alerts when new unassigned issues drop.
 
-- **Contributor Recognition:** Highlights verified security fixes and merged contributions across open-source projects.
+- **Aggregation Only:** Indexes public issues, advisories and maintainer declarations with links to each source. It does not track contributions, score accounts or assign tiers.
 
 - **Keyboard-First Interface:** Built with a dense, high-contrast layout and full keyboard navigation for fast triage.
 

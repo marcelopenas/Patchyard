@@ -36,10 +36,9 @@ export function repoJson(row: RepoRow): RepoSummary {
 export async function loadFeed(
   db: D1Database,
   filters: FeedFilters,
-  topLanguages: string[],
   offset: number
 ): Promise<FeedPayload> {
-  const { where, order, params, orderParams } = buildFeedQuery(filters, topLanguages)
+  const { where, order, params } = buildFeedQuery(filters)
 
   const totalRow = await db
     .prepare(
@@ -50,7 +49,7 @@ export async function loadFeed(
 
   const rows = await db
     .prepare(`${FEED_SELECT} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
-    .bind(...params, ...orderParams, filters.limit, offset)
+    .bind(...params, filters.limit, offset)
     .all<FeedRow>()
 
   const total = totalRow?.count ?? 0

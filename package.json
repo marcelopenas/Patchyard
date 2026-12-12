@@ -2,7 +2,7 @@
   "name": "oss-security-matchmaker",
   "version": "0.1.0",
   "private": true,
-  "description": "A free, open-source web app that matches open-source projects that need security help with security engineers who want to contribute and earn verifiable recognition.",
+  "description": "A free, open-source aggregator that helps security engineers find open-source projects that need security help.",
   "license": "AGPL-3.0-or-later",
   "workspaces": [
     "src/client",

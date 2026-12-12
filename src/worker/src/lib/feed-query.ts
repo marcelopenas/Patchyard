@@ -5,14 +5,13 @@ export interface FeedQueryParts {
   where: string
   order: string
   params: unknown[]
-  orderParams: unknown[]
 }
 
 function likeTerm(value: string): string {
   return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`
 }
 
-export function buildFeedQuery(filters: FeedFilters, fitLanguages: string[] = []): FeedQueryParts {
+export function buildFeedQuery(filters: FeedFilters): FeedQueryParts {
   const clauses: string[] = ["i.state = 'open'"]
   const params: unknown[] = []
 
@@ -72,7 +71,6 @@ export function buildFeedQuery(filters: FeedFilters, fitLanguages: string[] = []
     params.push(filters.minTier)
   }
 
-  const orderParams: unknown[] = []
   let order: string
   switch (filters.sort) {
     case 'newest':
@@ -84,21 +82,15 @@ export function buildFeedQuery(filters: FeedFilters, fitLanguages: string[] = []
     case 'activity':
       order = 'r.pushed_at DESC, i.first_seen_at DESC, i.id DESC'
       break
-    default: {
-      const fit =
-        fitLanguages.length > 0
-          ? `CASE WHEN r.language IN (${fitLanguages.map(() => '?').join(', ')}) THEN 0 ELSE 1 END, `
-          : ''
-      if (fitLanguages.length > 0) orderParams.push(...fitLanguages)
-      order = `CASE i.provenance WHEN 'declared' THEN 0 ELSE 1 END, ${fit}i.first_seen_at DESC, i.id DESC`
-    }
+    default:
+      order = `CASE i.provenance WHEN 'declared' THEN 0 ELSE 1 END, i.first_seen_at DESC, i.id DESC`
+      break
   }
 
   return {
     where: clauses.join(' AND '),
     order,
     params,
-    orderParams,
   }
 }
 

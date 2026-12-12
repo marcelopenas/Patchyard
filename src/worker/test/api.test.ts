@@ -36,8 +36,8 @@ async function seed() {
       .run()
 
   await run(
-    `INSERT INTO users (id, login, email, avatar_url, tier, verified_contributions, merged_prs, top_languages, profile_public)
-     VALUES ('u1', 'alice', 'alice@example.com', null, 0, 0, 0, '["Rust"]', 1)`
+    `INSERT INTO users (id, login, email, avatar_url, profile_public)
+     VALUES ('u1', 'alice', 'alice@example.com', null, 1)`
   )
 
   const repos = [
@@ -496,7 +496,7 @@ describe('sessions and account API', () => {
     expect(list.presets[0].name).toBe('Rust auth')
   })
 
-  it('enforces claim tiers, caps and item state', async () => {
+  it('enforces the active-claim cap and item state', async () => {
     const headers = await signIn()
     const claim = (body: unknown) =>
       request(
@@ -509,20 +509,37 @@ describe('sessions and account API', () => {
         headers
       )
 
-    expect((await claim({ repoId: '1', itemId: 'i2' })).status).toBe(403)
-    const first = await claim({ repoId: '1', itemId: 'i1' })
-    expect(first.status).toBe(201)
+    for (const id of ['i6', 'i7']) {
+      await db
+        .prepare(
+          `INSERT INTO items (id, repo_id, kind, source, provenance, state, tier, labels, title,
+                              url, first_seen_at, created_at, updated_at, comments)
+           VALUES (?, '1', 'github-issue', ?, 'detected', 'open', 0, '[]', 'Extra work',
+                   'https://github.com/acme/auth/issues/extra', ?, ?, ?, 0)`
+        )
+        .bind(id, `github:${id}`, iso(5), iso(5), iso(5))
+        .run()
+    }
+
+    expect((await claim({ repoId: '1', itemId: 'i2' })).status).toBe(201)
+    expect((await claim({ repoId: '1', itemId: 'i1' })).status).toBe(201)
+    expect((await claim({ repoId: '2', itemId: 'i3' })).status).toBe(201)
+    expect((await claim({ repoId: '3', itemId: 'i4' })).status).toBe(201)
+    expect((await claim({ repoId: '1', itemId: 'i6' })).status).toBe(201)
+
     const state = await db
       .prepare('SELECT state FROM items WHERE id = ?')
       .bind('i1')
       .first<{ state: string }>()
     expect(state?.state).toBe('claimed')
 
-    expect((await claim({ repoId: '3', itemId: 'i4' })).status).toBe(409)
+    expect((await claim({ repoId: '1', itemId: 'i7' })).status).toBe(409)
+    expect((await claim({ repoId: '1', itemId: 'i5' })).status).toBe(409)
 
     const claims = (await (await request('/api/claims', {}, headers)).json()) as {
       claims: Array<{ status: string }>
     }
+    expect(claims.claims).toHaveLength(5)
     expect(claims.claims[0].status).toBe('interested')
   })
 })
@@ -545,6 +562,9 @@ describe('public profile API', () => {
       user: { email: string }
     }
     expect(viaAlice.user.email).toBe('')
+    expect('tier' in viaAlice.user).toBe(false)
+    expect('verifiedContributions' in viaAlice.user).toBe(false)
+    expect('mergedPrs' in viaAlice.user).toBe(false)
 
     const cachedAnon = (await (await request('/api/users/bob')).json()) as {
       user: { email: string }

@@ -12,7 +12,7 @@ export async function warmPublicCache(env: AppBindings): Promise<void> {
 
   const filters = safeFeedFilters(new URLSearchParams())
   const [feed, advisories, health] = await Promise.all([
-    loadFeed(env.DB, filters, [], 0),
+    loadFeed(env.DB, filters, 0),
     loadAdvisories(env.DB, undefined, 50, 0),
     loadHealth(env.DB),
   ])

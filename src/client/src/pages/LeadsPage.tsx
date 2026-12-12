@@ -1,4 +1,4 @@
-import type { Claim, Lead } from '@patchyard/shared'
+import { MAX_ACTIVE_CLAIMS, type Claim, type Lead } from '@patchyard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ExternalLink } from 'lucide-react'
@@ -190,7 +190,7 @@ export function LeadsPage() {
           </div>
         ) : (
           <p className="empty-copy">
-            No active claims. Your tier caps how many you can hold: 1 at T0, 3 at T1, 5 at T2.
+            No active claims. You can hold up to {MAX_ACTIVE_CLAIMS} active claims at a time.
           </p>
         )}
       </section>

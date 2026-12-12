@@ -228,16 +228,16 @@ export function FilterRail({
                 </select>
               </label>
               <label className="field">
-                <span>Min tier</span>
+                <span>Min level</span>
                 <select
                   value={filters.minTier}
                   onChange={(event) =>
                     onChange({ minTier: Number(event.target.value) as 0 | 1 | 2 })
                   }
                 >
-                  <option value="0">T0</option>
-                  <option value="1">T1</option>
-                  <option value="2">T2</option>
+                  <option value="0">L0</option>
+                  <option value="1">L1</option>
+                  <option value="2">L2</option>
                 </select>
               </label>
               <label className="field">

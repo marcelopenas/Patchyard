@@ -153,8 +153,8 @@ export function RepoPage() {
               <dd>{repo.declared.external_prs ? 'Accepted' : 'Not accepted'}</dd>
             </div>
             <div>
-              <dt>Minimum tier</dt>
-              <dd>T{repo.declared.min_contributor_tier}</dd>
+              <dt>Suggested level</dt>
+              <dd>L{repo.declared.min_contributor_tier}</dd>
             </div>
             <div>
               <dt>Setup under 5 min</dt>
