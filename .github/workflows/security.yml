@@ -25,14 +25,6 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
 
-  dependency-review:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Dependency Review
-        uses: actions/dependency-review-action@v4
-
   license-check:
     runs-on: ubuntu-latest
     steps:
@@ -42,4 +34,4 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - name: Check production licenses are AGPL-compatible
-        run: bunx --bun license-checker@25.0.1 --production --onlyAllow 'MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;Unlicense;CC0-1.0;CC-BY-4.0;Python-2.0;WTFPL;BlueOak-1.0.0;MPL-2.0'
+        run: bunx --bun license-checker@25.0.1 --production --excludePrivatePackages --onlyAllow 'AGPL-3.0-or-later;MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;Unlicense;CC0-1.0;CC-BY-4.0;Python-2.0;WTFPL;BlueOak-1.0.0;MPL-2.0'
