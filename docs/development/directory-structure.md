@@ -72,14 +72,14 @@ src/client/
 │   ├── components/               # Pure UI components
 │   │   └── ui/                   # shadcn/ui primitives (button, dialog, sheet, input, …)
 │   │   ├── FeedTable.tsx         # Virtualized feed rows (TanStack Virtual)
-│   │   ├── FilterRail.tsx        # Sidebar filters (languages, tiers, health, kinds)
+│   │   ├── FilterRail.tsx        # Sidebar filters (languages, levels, health, kinds)
 │   │   ├── HelpDialog.tsx        # Keyboard shortcuts (?)
 │   │   ├── ItemDrawer.tsx        # Item detail + claim checklist (right drawer)
 │   │   ├── NotificationsPanel.tsx# Bell dropdown with mark-all-read
 │   │   └── Shell.tsx             # App shell: brand, nav, sidebar, shortcuts, outlets
 │   ├── lib/
 │   │   ├── auth-client.ts        # Better Auth React client (email/password + GitHub)
-│   │   ├── format.ts             # Age formatting, tier labels, etc.
+│   │   ├── format.ts             # Age formatting, level labels, etc.
 │   │   ├── queries.ts            # TanStack Query keys + fetchers (stale times, persisted cache)
 │   │   └── shortcuts.ts          # Shared keyboard shortcut list (HelpDialog + Settings)
 │   └── pages/                    # Route components
@@ -160,7 +160,7 @@ src/shared/
 │   ├── feed.test.ts              # Filter parsing, URL round-trips, invalid fallback
 │   ├── health.ts                 # Health computation + state thresholds
 │   ├── health.test.ts            # Thresholds, median, bus factor, external PR merge rate
-│   └── security-help.ts          # Maintainer declaration schema (engagement, needs, tiers)
+│   └── security-help.ts          # Maintainer declaration schema (engagement, needs, levels)
 │   └── security-help.test.ts     # Minimal/full valid files, defaults, bounds, regex
 ```
 

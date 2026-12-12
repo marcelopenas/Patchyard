@@ -179,7 +179,7 @@ required.
 | `engagement` | `public-pr` \| `private-advisory` | Yes | How contributions are accepted |
 | `security_policy` | string | No | Defaults to `SECURITY.md` |
 | `external_prs` | boolean | Yes | Whether external pull requests are welcome |
-| `min_contributor_tier` | `0` \| `1` \| `2` | Yes | Minimum contributor tier |
+| `min_contributor_tier` | `0` \| `1` \| `2` | Yes | Suggested contribution level for the declared work (advisory; claims are not gated by it) |
 | `issues` | number[] | No | Specific issue numbers to highlight |
 | `setup_under_5_min` | boolean | Yes | Whether setup takes under five minutes |
 

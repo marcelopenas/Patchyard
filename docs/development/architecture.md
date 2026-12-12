@@ -33,7 +33,7 @@ flowchart LR
 ## Cross-cutting concerns
 
 - **Auth.** [Better Auth](https://better-auth.com) provides both GitHub OAuth (`read:user`, `user:email`) and email/password accounts. Its `user`, `session`, `account` and `verification` models are mapped onto the existing `users`, `sessions`, `accounts` and `verifications` tables (migration `003_auth.sql`); `SESSION_SECRET` signs cookies and OAuth state. Mutating application endpoints additionally require the `x-patchyard-request: 1` header (CSRF), which the SPA's `api` client adds automatically.
-- **Trust ranking.** Items carry `provenance` (`declared` → `detected`); the `match` sort orders by provenance, then the signed-in user's top languages, then freshness. Metadata only — Patchyard never stores vulnerability details or report contents.
+- **Trust ranking.** Items carry `provenance` (`declared` → `detected`); the `match` sort orders by provenance, then freshness. The order is identical for every visitor and never depends on an account. Metadata only — Patchyard never stores vulnerability details or report contents.
 - **Health.** Computed from GitHub metadata and cached as JSON on `repos.health_json`; thresholds live in `src/shared/src/health.ts` and are shared by worker and client.
 - **Rate limits.** KV fixed-window counters per identity: 120 requests/minute anonymously, 600/minute signed in. `429` responses carry `Retry-After`. Anonymous data reads are cache-only and never hit D1; a cache miss returns `401`.
 - **Caching.** Public API reads are cached in KV with 1–2 hour TTLs (`X-Cache`, `Cache-Control`) and refreshed hourly; signed-in requests populate the cache. The SPA also persists TanStack Query's public cache in `localStorage` and keeps private queries (`me`, presets, watchlists, …) out of it.

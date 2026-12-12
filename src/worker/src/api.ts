@@ -4,6 +4,7 @@ import {
   encodeFeedCursor,
   feedFiltersFromRecord,
   feedFiltersToSearchParams,
+  MAX_ACTIVE_CLAIMS,
   parseFeedFilters,
 } from '@patchyard/shared'
 import { Hono } from 'hono'
@@ -141,13 +142,9 @@ api.get('/feed', async (c) => {
     )
   }
 
-  const payload = await loadFeed(db, filters, user.topLanguages ?? [], offset)
-  if (filters.sort !== 'match') {
-    setCacheHeaders(c, CACHE_TTL.feed, false)
-    await writeCached(c, cacheKey, CACHE_TTL.feed, payload)
-  } else {
-    c.header('Cache-Control', 'private, no-store')
-  }
+  const payload = await loadFeed(db, filters, offset)
+  setCacheHeaders(c, CACHE_TTL.feed, false)
+  await writeCached(c, cacheKey, CACHE_TTL.feed, payload)
   return c.json(payload)
 })
 
@@ -236,17 +233,16 @@ api.get('/users/:login', async (c) => {
   }
 
   const user = await db
-    .prepare('SELECT * FROM users WHERE login = ? COLLATE NOCASE')
+    .prepare(
+      `SELECT id, login, email, avatar_url, profile_public, created_at
+       FROM users WHERE login = ? COLLATE NOCASE`
+    )
     .bind(login)
     .first<{
       id: string
       login: string
       email: string
       avatar_url: string | null
-      tier: number
-      verified_contributions: number
-      merged_prs: number
-      top_languages: string | null
       profile_public: number
       created_at: string
     }>()
@@ -256,31 +252,12 @@ api.get('/users/:login', async (c) => {
     throw new HTTPException(404, { message: 'Profile not found' })
   }
 
-  const repos = await db
-    .prepare(
-      `SELECT r.id, r.owner, r.name, r.html_url, COUNT(c.id) AS verified
-       FROM claims c JOIN repos r ON r.id = c.repo_id
-       WHERE c.user_id = ? AND c.status = 'merged'
-       GROUP BY r.id ORDER BY verified DESC LIMIT 10`
-    )
-    .bind(user.id)
-    .all<{ owner: string; name: string; html_url: string | null; verified: number }>()
-
   const profile: PublicProfile = {
     id: user.id,
     login: user.login,
     email: isSelf ? user.email : '',
     avatarUrl: user.avatar_url,
-    tier: user.tier,
-    verifiedContributions: user.verified_contributions,
-    mergedPrs: user.merged_prs,
-    topLanguages: user.top_languages ? (JSON.parse(user.top_languages) as string[]) : [],
     createdAt: user.created_at,
-    securityRepos: repos.results.map((repo) => ({
-      fullName: `${repo.owner}/${repo.name}`,
-      htmlUrl: repo.html_url ?? `https://github.com/${repo.owner}/${repo.name}`,
-      verifiedContributions: repo.verified,
-    })),
   }
   const payload = { user: profile }
   if (!isSelf) {
@@ -585,35 +562,16 @@ api.get('/claims', async (c) => {
   return c.json({ claims: rows.results.map(mapClaim) })
 })
 
-const TIER_CAPS = [1, 3, 5] as const
-
 api.post('/claims', async (c) => {
   const db = requireDb(c)
   const user = requireUser(c)
   const input = await readJson(c, ClaimInputSchema)
   const row = await db
-    .prepare(
-      `SELECT i.id, i.repo_id, i.state, i.tier, r.min_contributor_tier
-       FROM items i JOIN repos r ON r.id = i.repo_id WHERE i.id = ? AND i.repo_id = ?`
-    )
+    .prepare(`SELECT id, repo_id, state FROM items WHERE id = ? AND repo_id = ?`)
     .bind(input.itemId, input.repoId)
-    .first<{
-      id: string
-      repo_id: string
-      state: string
-      tier: number
-      min_contributor_tier: number
-    }>()
+    .first<{ id: string; repo_id: string; state: string }>()
   if (!row) throw new HTTPException(404, { message: 'Item not found' })
   if (row.state !== 'open') throw new HTTPException(409, { message: 'Item is not open' })
-
-  const computedTier = user.verifiedContributions > 0 ? 2 : user.mergedPrs >= 3 ? 1 : 0
-  const tier = Math.max(user.tier, computedTier)
-  if (tier < Math.max(row.tier, row.min_contributor_tier)) {
-    throw new HTTPException(403, {
-      message: `This repository requires contributor tier ${Math.max(row.tier, row.min_contributor_tier)}`,
-    })
-  }
 
   const existing = await db
     .prepare(
@@ -629,9 +587,9 @@ api.post('/claims', async (c) => {
       )
       .bind(user.id)
       .first<{ count: number }>()
-    if ((active?.count ?? 0) >= TIER_CAPS[tier]) {
+    if ((active?.count ?? 0) >= MAX_ACTIVE_CLAIMS) {
       throw new HTTPException(409, {
-        message: `Tier ${tier} allows ${TIER_CAPS[tier]} active claim(s)`,
+        message: `You can hold at most ${MAX_ACTIVE_CLAIMS} active claims`,
       })
     }
   }

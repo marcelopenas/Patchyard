@@ -17,10 +17,10 @@ How Patchyard is tested today, and the plan for the remaining layers (a `workerd
 
 | Workspace | File | What it covers |
 | --- | --- | --- |
-| `shared` | `src/shared/src/security-help.test.ts` | Valibot schema for the maintainer `.github/security-help.yml` (spec §5.5): minimal/full valid files, defaults, engagement enum, kebab-case needs, tier bounds, issue number validation, login regex |
+| `shared` | `src/shared/src/security-help.test.ts` | Valibot schema for the maintainer `.github/security-help.yml` (spec §5.5): minimal/full valid files, defaults, engagement enum, kebab-case needs, level bounds, issue number validation, login regex |
 | `shared` | `src/shared/src/feed.test.ts` | Feed filter parsing, URL round-trips, invalid input fallback and cursor encoding/decoding |
 | `shared` | `src/shared/src/health.test.ts` | Health thresholds, median response, bus factor, external PR merge rate and state derivation |
-| `worker` | `src/worker/test/api.test.ts` | Hono routes against a real SQLite schema: feed filters, sorts, cursor pagination, repository/advisory lookups, Better Auth email/password sign-up/sign-in/sign-out, CSRF header, KV rate-limit headers and response caching, presets, claim tier/state rules, public profile privacy and maintainer declarations |
+| `worker` | `src/worker/test/api.test.ts` | Hono routes against a real SQLite schema: feed filters, sorts, cursor pagination, repository/advisory lookups, Better Auth email/password sign-up/sign-in/sign-out, CSRF header, KV rate-limit headers and response caching, presets, claim caps and item state rules, public profile privacy and maintainer declarations |
 | `worker` | `src/worker/src/lib/health.test.ts` | Repository health computation from GitHub metadata |
 | `worker` | `src/worker/src/lib/github.test.ts` | GraphQL mapping for repositories, issues and advisories; token requirement; KV budget short-circuit |
 | `worker` | `src/worker/src/lib/rate-limit.test.ts` | KV fixed-window limits, per-identity isolation and fail-open behaviour |

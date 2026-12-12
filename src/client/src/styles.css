@@ -395,16 +395,6 @@ textarea:focus-visible {
   background: var(--surface-2);
 }
 
-.tier-badge {
-  padding: 2px 5px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.2;
-}
-
 /* Buttons */
 
 .button {

@@ -75,7 +75,7 @@ licensed under the SIL Open Font License 1.1, reproduced in
 | Token | Stack | Use |
 | --- | --- | --- |
 | `--font-sans` | IBM Plex Sans (variable, 100–700), Segoe UI, system-ui | Body, headings, controls |
-| `--font-mono` | IBM Plex Mono 400/500, ui-monospace | Labels, counts, tiers, timestamps, code |
+| `--font-mono` | IBM Plex Mono 400/500, ui-monospace | Labels, counts, levels, timestamps, code |
 
 Guidelines:
 

@@ -33,7 +33,7 @@ Routes are declared once in `src/client/src/router.tsx` with TanStack Router; `$
 | `externalPrs` | `1` | off |
 | `engagement` | `all` \| `public-pr` \| `private-advisory` | `all` |
 | `health` | `all` \| `active` \| `slow` \| `dormant` | `all` |
-| `minTier` | `0`–`2` | `0` |
+| `minTier` (level) | `0`–`2` | `0` |
 | `sort` | `match` \| `newest` \| `stars` \| `activity` | `match` |
 | `limit` | `1`–`100` | `50` |
 | `cursor` | opaque string | none |

@@ -198,7 +198,6 @@ export function Shell() {
                     <User size={16} aria-hidden />
                   )}
                   <span>{user.login}</span>
-                  <span className="tier-badge">T{user.tier}</span>
                 </Link>
                 <button
                   type="button"
@@ -229,9 +228,7 @@ export function Shell() {
 
       {!banner && showSessionBanner && user ? (
         <div className="banner session-banner" role="status">
-          <span>
-            {`Signed in as ${user.login}. Tier ${user.tier}. ${user.mergedPrs} merged PRs. ${user.verifiedContributions} verified security contributions.`}
-          </span>
+          <span>{`Signed in as ${user.login}.`}</span>
           <div className="banner-actions">
             <button type="button" className="text-button" onClick={dismissSessionBanner}>
               Dismiss

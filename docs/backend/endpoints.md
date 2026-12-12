@@ -59,7 +59,7 @@ The `name` field on sign-up is Patchyard's public `login`; the `users` table kee
 | PATCH | `/api/leads/:id` | Update a lead |
 | DELETE | `/api/leads/:id` | Delete a lead |
 | GET | `/api/claims` | List my claims |
-| POST | `/api/claims` | Claim an item (tier-aware; a claim checklist opens in the SPA) |
+| POST | `/api/claims` | Claim an item (up to five active claims; a claim checklist opens in the SPA) |
 | PATCH | `/api/claims/:id` | Update claim status / PR URL |
 | DELETE | `/api/claims/:id` | Cancel a claim |
 

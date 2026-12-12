@@ -5,18 +5,11 @@ interface UserRow {
   login: string
   email: string
   avatar_url: string | null
-  tier: number
-  verified_contributions: number
-  merged_prs: number
-  top_languages: string | null
 }
 
 export async function loadUser(db: D1Database, userId: string): Promise<SessionUser | null> {
   const row = await db
-    .prepare(
-      `SELECT id, login, email, avatar_url, tier, verified_contributions, merged_prs, top_languages
-       FROM users WHERE id = ?`
-    )
+    .prepare(`SELECT id, login, email, avatar_url FROM users WHERE id = ?`)
     .bind(userId)
     .first<UserRow>()
 
@@ -26,9 +19,5 @@ export async function loadUser(db: D1Database, userId: string): Promise<SessionU
     login: row.login,
     email: row.email,
     avatarUrl: row.avatar_url,
-    tier: row.tier,
-    verifiedContributions: row.verified_contributions,
-    mergedPrs: row.merged_prs,
-    topLanguages: row.top_languages ? (JSON.parse(row.top_languages) as string[]) : [],
   }
 }

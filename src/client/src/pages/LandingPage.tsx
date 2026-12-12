@@ -10,7 +10,7 @@ import {
   Scale,
   Search,
   ShieldCheck,
-  Verified,
+  Layers,
 } from 'lucide-react'
 
 const REPOSITORY_URL = 'https://github.com/marcelopenas/Patchyard'
@@ -27,9 +27,9 @@ const PRINCIPLES = [
     body: 'First-response time, bus factor and merge rate are computed from GitHub metadata and shown before you claim anything, so dormant repos are easy to skip.',
   },
   {
-    icon: Verified,
-    title: 'Recognition from merged work',
-    body: 'Tiers come from merged pull requests, not claims. Your merged PRs and the repositories that accepted them stay public.',
+    icon: Layers,
+    title: 'Aggregated, not tracked',
+    body: 'Patchyard indexes public issues, advisories and maintainer declarations. It does not track your contributions, assign account tiers or verify merged work.',
   },
 ] as const
 
@@ -37,7 +37,7 @@ const STEPS = [
   {
     icon: Search,
     title: 'Find a project',
-    body: 'Filter the feed by language, tier, health state and engagement mode. Filters live in the URL, so you can share a search.',
+    body: 'Filter the feed by language, level, health state and engagement mode. Filters live in the URL, so you can share a search.',
   },
   {
     icon: PenSquare,
@@ -46,8 +46,8 @@ const STEPS = [
   },
   {
     icon: GitPullRequest,
-    title: 'Ship and verify',
-    body: 'Open the pull request. Merged work raises your tier and shows on your profile at /u/$login.',
+    title: 'Ship the fix',
+    body: 'Open the pull request with the maintainers and follow the repository security policy.',
   },
   {
     icon: ShieldCheck,
@@ -57,7 +57,7 @@ const STEPS = [
   {
     icon: Scale,
     title: 'Ranking ignores engagement',
-    body: 'Ranking uses declarations, repository health and freshness. Comments and stars are not part of it; language fit only breaks ties.',
+    body: 'Ranking uses declarations, repository health and freshness. Comments and stars are not part of it, and the order never depends on your account.',
   },
   {
     icon: Database,
@@ -74,7 +74,8 @@ export function LandingPage() {
           <h1>Security work worth doing.</h1>
           <p className="hero-lede">
             Patchyard connects open-source projects that need security help with engineers who want
-            to contribute. Every merged fix leaves a public record you can check.
+            to contribute. Every indexed item links back to its public source, so you can check it
+            yourself.
           </p>
           <div className="hero-actions">
             <Button asChild>

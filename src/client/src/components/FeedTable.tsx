@@ -81,7 +81,7 @@ export function FeedTable({
             <th scope="col">Health</th>
             <th scope="col">Source</th>
             <th scope="col" className="cell-num">
-              Tier
+              Level
             </th>
             <th scope="col" className="cell-num">
               Freshness
@@ -151,7 +151,7 @@ export function FeedTable({
                   </span>
                   <div className="cell-sub">{formatNumber(item.repo.stars)} stars</div>
                 </td>
-                <td className="cell-num">T{item.tier}</td>
+                <td className="cell-num">L{item.tier}</td>
                 <td className="cell-num" title={item.firstSeen}>
                   {formatAge(item.firstSeen)}
                 </td>

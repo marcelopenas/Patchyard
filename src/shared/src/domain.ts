@@ -14,6 +14,9 @@ export const HEALTH_STATES = ['active', 'slow', 'dormant'] as const
 
 export const ENGAGEMENT_MODES = ['public-pr', 'private-advisory'] as const
 
+/** Maximum number of open claims a single account can hold at once. */
+export const MAX_ACTIVE_CLAIMS = 5
+
 export type ItemKind = (typeof ITEM_KINDS)[number]
 export type Provenance = (typeof PROVENANCES)[number]
 export type ItemState = (typeof ITEM_STATES)[number]
@@ -124,19 +127,10 @@ export interface SessionUser {
   login: string
   email: string
   avatarUrl: string | null
-  tier: number
-  verifiedContributions: number
-  mergedPrs: number
-  topLanguages: string[]
 }
 
 export interface PublicProfile extends SessionUser {
   createdAt: string
-  securityRepos: Array<{
-    fullName: string
-    htmlUrl: string
-    verifiedContributions: number
-  }>
 }
 
 export interface Preset {

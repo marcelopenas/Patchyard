@@ -4,14 +4,14 @@ icon: lucide/rocket
 
 # Patchyard
 
-Patchyard (OSS Security Matchmaker) matches open-source projects that need security help with security engineers who want to contribute and earn verifiable recognition. It is an open-source web app: a dense, keyboard-friendly interface that unifies discovery, advisory feeds, repository health signals, watchlists, notifications and contributor recognition.
+Patchyard (OSS Security Matchmaker) is an open-source aggregator that helps security engineers discover open-source projects needing security help. It unifies discovery, advisory feeds, repository health signals, watchlists and notifications, and it indexes public metadata only — it does not track contributions or assign account tiers.
 
 !!! warning "Status"
 
     M2 (schema, ingestion, feed, filters and repository health) is complete.
-    The API and SPA also ship auth, presets, watchlists, leads, claims, contributor
-    profiles and in-app notifications. Remaining work
-    (email/webhook delivery, automated verification, hardening) spans M3–M7.
+    The API and SPA also ship auth, presets, watchlists, leads, claims, public
+    profiles and in-app notifications. Remaining work (email/webhook delivery,
+    hardening) spans M3–M7.
 
 ## Pages
 

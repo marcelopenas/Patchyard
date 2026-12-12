@@ -125,8 +125,8 @@ export function ItemDrawer({
               <dd>{formatNumber(item.repo.stars)}</dd>
             </div>
             <div>
-              <dt>Minimum tier</dt>
-              <dd>T{Math.max(item.tier, item.repo.minContributorTier)}</dd>
+              <dt>Suggested level</dt>
+              <dd>L{Math.max(item.tier, item.repo.minContributorTier)}</dd>
             </div>
             <div>
               <dt>Opened</dt>

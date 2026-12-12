@@ -19,8 +19,7 @@ export default defineConfig({
       manifest: {
         name: 'OSS Security Matchmaker',
         short_name: 'Patchyard',
-        description:
-          'Matches open-source projects that need security help with security engineers who want to contribute and earn verifiable recognition.',
+        description: 'An open-source aggregator for security work across open-source projects.',
         theme_color: '#fcfcfa',
         background_color: '#f2f2ef',
       },
