@@ -395,6 +395,16 @@ describe('sessions and account API', () => {
     expect(feed.status).toBe(200)
     expect(feed.headers.get('x-cache')).toBe('HIT')
 
+    const trailingQuery = await request('/api/feed?')
+    expect(trailingQuery.status).toBe(200)
+
+    const explicitDefault = await request('/api/feed?sort=match')
+    expect(explicitDefault.status).toBe(200)
+    expect(explicitDefault.headers.get('x-cache')).toBe('HIT')
+
+    const filtered = await request('/api/feed?languages=Rust')
+    expect(filtered.status).toBe(401)
+
     const advisories = await request('/api/advisories')
     expect(advisories.status).toBe(200)
     expect(advisories.headers.get('x-cache')).toBe('HIT')

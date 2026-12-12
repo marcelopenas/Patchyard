@@ -1,5 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import { useState, useTransition } from 'react'
+import { Button } from '@/components/ui/button'
+import { ApiError, loginUrl } from '../api'
 import { TableSkeleton } from '../components/skeletons'
 import { formatDate, severityClass } from '../lib/format'
 import { useAdvisories } from '../lib/queries'
@@ -9,6 +11,7 @@ export function AdvisoriesPage() {
   const [isPending, startTransition] = useTransition()
   const advisories = useAdvisories(severity || undefined)
   const items = advisories.data?.pages.flatMap((page) => page.advisories) ?? []
+  const unauthorized = advisories.error instanceof ApiError && advisories.error.status === 401
 
   return (
     <div className="page page-wide">
@@ -35,12 +38,37 @@ export function AdvisoriesPage() {
         </label>
       </header>
 
-      {advisories.isLoading ? (
+      {advisories.isError ? (
+        <div className="empty-state">
+          <h2>
+            {unauthorized ? 'Sign in to explore live advisories' : 'Could not load advisories'}
+          </h2>
+          <p>
+            {unauthorized
+              ? 'Cached advisories are available for the default view. Sign in to filter and query live data.'
+              : (advisories.error.message ?? 'The request failed. Try again in a moment.')}
+          </p>
+          <div className="action-row">
+            {unauthorized ? (
+              <Button asChild>
+                <a href={loginUrl()}>Sign in</a>
+              </Button>
+            ) : (
+              <Button variant="outline" onClick={() => advisories.refetch()}>
+                Retry
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : advisories.isLoading ? (
         <TableSkeleton rows={10} columns={5} />
       ) : items.length === 0 ? (
         <div className="empty-state">
           <h2>No advisories indexed</h2>
-          <p>The advisory sync job fills this list from the GitHub Advisory Database.</p>
+          <p>
+            The hourly advisory sync fills this list from the GitHub Advisory Database. A fresh
+            deployment can take a few hours to populate.
+          </p>
         </div>
       ) : (
         <div
