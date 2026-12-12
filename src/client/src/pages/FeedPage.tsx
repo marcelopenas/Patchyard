@@ -4,7 +4,7 @@ import { feedFiltersFromRecord, feedFiltersToRecord, safeFeedFilters } from '@pa
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
-import { api } from '../api'
+import { ApiError, api, loginUrl } from '../api'
 import { FeedTable } from '../components/FeedTable'
 import { FilterRail } from '../components/FilterRail'
 import { ItemDrawer } from '../components/ItemDrawer'
@@ -116,6 +116,7 @@ export function FeedPage() {
 
   const total = feed.data?.pages[0]?.total ?? 0
   const pageError = feed.error instanceof Error ? feed.error.message : null
+  const feedUnauthorized = feed.error instanceof ApiError && feed.error.status === 401
   const actionError =
     claim.error instanceof Error
       ? claim.error.message
@@ -154,13 +155,11 @@ export function FeedPage() {
           </div>
         </header>
 
-        {pageError || actionError ? (
-          <div className="form-error">{pageError ?? actionError}</div>
-        ) : null}
+        {actionError ? <div className="form-error">{actionError}</div> : null}
 
         {feed.isLoading ? (
           <TableSkeleton rows={10} columns={6} />
-        ) : (
+        ) : feed.isError ? null : (
           <div
             data-feed-list
             aria-busy={isPending || feed.isFetching}
@@ -175,6 +174,34 @@ export function FeedPage() {
           </div>
         )}
 
+        {feedUnauthorized ? (
+          <div className="empty-state secondary">
+            <h2>Sign in to explore the live feed</h2>
+            <p>
+              Cached results are available for the default view. Sign in to filter and query live
+              data, or reset the filters to use the cached feed.
+            </p>
+            <div className="action-row">
+              <Button asChild>
+                <a href={loginUrl()}>Sign in</a>
+              </Button>
+              <Button variant="outline" onClick={resetFilters}>
+                Reset filters
+              </Button>
+            </div>
+          </div>
+        ) : feed.isError ? (
+          <div className="empty-state secondary">
+            <h2>Could not load the feed</h2>
+            <p>{pageError ?? 'The request failed. Try again in a moment.'}</p>
+            <div className="action-row">
+              <Button variant="outline" onClick={() => feed.refetch()}>
+                Retry
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         {feed.hasNextPage ? (
           <div className="load-more">
             <Button
@@ -187,13 +214,12 @@ export function FeedPage() {
           </div>
         ) : null}
 
-        {!feed.isLoading && items.length === 0 ? (
+        {!feed.isLoading && !feed.isError && items.length === 0 ? (
           <div className="empty-state secondary">
             <h2>Nothing indexed yet</h2>
             <p>
-              The scheduled ingestion job fills the feed from GitHub search, maintainer declarations
-              and advisories. Configure <code>GITHUB_API_TOKEN</code> and run the worker to populate
-              it.
+              The hourly ingestion job fills the feed from GitHub search, maintainer declarations
+              and advisories. A fresh deployment can take a few hours to populate.
             </p>
           </div>
         ) : null}

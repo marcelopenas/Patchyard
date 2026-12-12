@@ -1,5 +1,11 @@
 import type { Claim, Lead, Notification, Preset, PublicProfile, Watchlist } from '@patchyard/shared'
-import { decodeFeedCursor, feedFiltersFromRecord, parseFeedFilters } from '@patchyard/shared'
+import {
+  decodeFeedCursor,
+  encodeFeedCursor,
+  feedFiltersFromRecord,
+  feedFiltersToSearchParams,
+  parseFeedFilters,
+} from '@patchyard/shared'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from './app-env'
@@ -100,6 +106,16 @@ api.use('*', async (c, next) => {
   await next()
 })
 
+/**
+ * Canonical cache key: default filters and an empty query string collapse to
+ * `feed:`, so anonymous readers hit the payload warmed by the cron job.
+ */
+function feedCacheKey(filters: ReturnType<typeof parseFeedFilters>, offset: number): string {
+  const params = feedFiltersToSearchParams(filters)
+  if (offset > 0) params.set('cursor', encodeFeedCursor(offset))
+  return `feed:${params.toString()}`
+}
+
 api.get('/feed', async (c) => {
   const db = requireDb(c)
   let filters: ReturnType<typeof parseFeedFilters>
@@ -110,7 +126,7 @@ api.get('/feed', async (c) => {
   }
   const offset = decodeFeedCursor(c.req.query('cursor'))
   const user = c.get('user')
-  const cacheKey = `feed:${new URL(c.req.url).search}`
+  const cacheKey = feedCacheKey(filters, offset)
 
   if (!user) {
     const cached = await readCached<Awaited<ReturnType<typeof loadFeed>>>(c, cacheKey)
