@@ -98,7 +98,7 @@ export function SignInPage() {
             </CardTitle>
             <CardDescription>
               {mode === 'signin'
-                ? 'Find security work worth doing and keep your claims in one place.'
+                ? 'Browse security work, save leads, and keep your claims in one place.'
                 : 'Track leads and claims, and get matched with projects that need your skills.'}
             </CardDescription>
           </CardHeader>

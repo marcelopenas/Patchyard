@@ -16,8 +16,8 @@ export function AdvisoriesPage() {
         <div>
           <h1>Advisories</h1>
           <p className="page-subtitle">
-            Published advisories synced from the GitHub Advisory Database. Metadata only; the
-            platform never carries vulnerability details.
+            Published advisories synced from the GitHub Advisory Database. Only metadata is stored;
+            vulnerability details stay on GitHub.
           </p>
         </div>
         <label className="field inline-field">

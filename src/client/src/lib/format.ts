@@ -83,7 +83,7 @@ export function severityClass(severity: string | null): string {
 export function claimTemplate(itemTitle: string, repoFullName: string): string {
   return `Hi ${repoFullName} maintainers,
 
-I would like to work on "${itemTitle}". My plan is to reproduce the issue, add a regression test, and open a focused pull request that explains the impact and the change.
+I would like to work on "${itemTitle}". I plan to reproduce the issue, add a regression test, and open a pull request that explains the change.
 
 AI assistance: none used / used for <describe>. I reviewed and tested all generated code.
 

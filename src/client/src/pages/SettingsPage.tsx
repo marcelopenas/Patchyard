@@ -114,7 +114,7 @@ export function SettingsPage() {
           <h1>Settings</h1>
           <p className="page-subtitle">
             {user
-              ? `Signed in as ${user.login}. Your email stays private and is never shown on your public profile.`
+              ? `Signed in as ${user.login}. Your email stays private and never appears on your public profile.`
               : 'Browsing without an account. Sign in to manage notification channels, export your data, or delete your account.'}
           </p>
         </div>
@@ -196,7 +196,7 @@ export function SettingsPage() {
                           [
                             'email',
                             'Email',
-                            'Preference only for now — email delivery is not wired up yet.',
+                            'Preference only for now; email delivery is not wired up yet.',
                           ],
                           ['dailyDigest', 'Daily digest', 'Batch watchlist matches once per day.'],
                         ] as const
@@ -311,9 +311,7 @@ export function SettingsPage() {
             <Card id="shortcuts" className="scroll-mt-24">
               <CardHeader>
                 <CardTitle>Keyboard shortcuts</CardTitle>
-                <CardDescription>
-                  Move through Patchyard without touching the mouse.
-                </CardDescription>
+                <CardDescription>Navigate Patchyard from the keyboard.</CardDescription>
               </CardHeader>
               <CardContent>
                 <dl className="shortcut-grid">

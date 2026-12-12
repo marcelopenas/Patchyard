@@ -141,8 +141,8 @@ export function FeedPage() {
           <div>
             <h1>Security work, ranked by trust</h1>
             <p className="page-subtitle">
-              {total} open item{total === 1 ? '' : 's'}. Declared needs first, then detected work by
-              language fit and freshness. No engagement-based ranking.
+              {total} open item{total === 1 ? '' : 's'}. Declared needs come first, then detected
+              work by language fit and freshness. Comments and stars do not affect the order.
             </p>
           </div>
           <div className="page-meta">

@@ -18,18 +18,18 @@ const REPOSITORY_URL = 'https://github.com/marcelopenas/Patchyard'
 const PRINCIPLES = [
   {
     icon: ListCheck,
-    title: 'Real work, not a queue',
-    body: 'Maintainers declare the help they need in .github/security-help.yml. Detected issues and advisories fill the gaps, so the feed is never empty.',
+    title: 'Work maintainers asked for',
+    body: 'Maintainers declare the help they need in .github/security-help.yml. Detected issues and advisories fill the gaps.',
   },
   {
     icon: Activity,
-    title: 'Health before hype',
-    body: 'First-response time, bus factor and merge rate are computed from GitHub metadata and shown before you claim anything. Dormant repos are easy to skip.',
+    title: 'Repo health, up front',
+    body: 'First-response time, bus factor and merge rate are computed from GitHub metadata and shown before you claim anything, so dormant repos are easy to skip.',
   },
   {
     icon: Verified,
-    title: 'Recognition you can verify',
-    body: 'Tiers come from merged pull requests, not self-reported claims. Claims, merged PRs and the repositories that accepted your work stay public.',
+    title: 'Recognition from merged work',
+    body: 'Tiers come from merged pull requests, not claims. Your merged PRs and the repositories that accepted them stay public.',
   },
 ] as const
 
@@ -37,12 +37,12 @@ const STEPS = [
   {
     icon: Search,
     title: 'Find a project',
-    body: 'Filter /feed by language, tier, health state and engagement mode. Filters live in the URL, so a good search is shareable.',
+    body: 'Filter the feed by language, tier, health state and engagement mode. Filters live in the URL, so you can share a search.',
   },
   {
     icon: PenSquare,
     title: 'Claim the work',
-    body: 'Save a lead, or open a claim from the item drawer. The claim checklist walks you through the first steps.',
+    body: 'Save a lead, or open a claim from the item drawer. The claim checklist covers the first steps.',
   },
   {
     icon: GitPullRequest,
@@ -51,18 +51,18 @@ const STEPS = [
   },
   {
     icon: ShieldCheck,
-    title: 'Declared before detected',
-    body: 'Maintainers name the work they need in .github/security-help.yml. Declared needs rank first; open issues and advisories with security labels fill the gaps.',
+    title: 'Declared needs rank first',
+    body: 'Maintainers name the work they need in .github/security-help.yml. Open issues and advisories with security labels fill the gaps.',
   },
   {
     icon: Scale,
-    title: 'Trust, never engagement',
-    body: 'Ranking uses declarations, repository health and freshness. Comments, stars and engagement never rank the feed — language fit only breaks ties.',
+    title: 'Ranking ignores engagement',
+    body: 'Ranking uses declarations, repository health and freshness. Comments and stars are not part of it; language fit only breaks ties.',
   },
   {
     icon: Database,
-    title: 'Metadata only',
-    body: 'Signals are maintainer declarations plus GitHub metadata. Patchyard stores links, labels and repository health, never vulnerability details.',
+    title: 'Only metadata is stored',
+    body: 'Patchyard stores links, labels, repository health and maintainer declarations. It never stores vulnerability details.',
   },
 ] as const
 
@@ -74,7 +74,7 @@ export function LandingPage() {
           <h1>Security work worth doing.</h1>
           <p className="hero-lede">
             Patchyard connects open-source projects that need security help with engineers who want
-            to contribute, and gives every merged fix a verifiable trail.
+            to contribute. Every merged fix leaves a public record you can check.
           </p>
           <div className="hero-actions">
             <Button asChild>
@@ -96,7 +96,7 @@ export function LandingPage() {
       </section>
 
       <section className="principles" aria-labelledby="principles-title">
-        <h2 id="principles-title">Built for the work after “good first issue”.</h2>
+        <h2 id="principles-title">Built for work beyond the good first issue.</h2>
         <div className="principle-list">
           {PRINCIPLES.map((principle) => (
             <article key={principle.title} className="principle">
@@ -130,9 +130,9 @@ export function LandingPage() {
       <footer className="landing-footer">
         <span>AGPL-3.0-or-later</span>
         <span>Runs on Cloudflare’s free tier</span>
-        <span>Metadata only, never vulnerability details</span>
+        <span>No vulnerability details are stored</span>
         <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
-          Github repository
+          GitHub repository
         </a>
       </footer>
     </div>

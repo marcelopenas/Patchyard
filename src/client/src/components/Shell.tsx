@@ -165,7 +165,7 @@ export function Shell() {
               href="https://github.com/marcelopenas/Patchyard"
               target="_blank"
               rel="noreferrer"
-              aria-label="Github repository"
+              aria-label="GitHub repository"
             >
               <Github size={16} aria-hidden />
             </a>
