@@ -850,7 +850,6 @@ fieldset.field {
 }
 
 .page-subtitle {
-  max-width: 74ch;
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 13.5px;

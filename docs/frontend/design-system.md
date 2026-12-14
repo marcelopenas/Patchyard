@@ -81,6 +81,7 @@ Guidelines:
 
 - Body text is 14 px with a 1.5 line height. Supporting copy is 12.5–13.5 px.
 - Page titles use `clamp(22px, 2.2vw, 29px)` at weight 600 with tight tracking.
+- Page subtitles use the available header width rather than a fixed character cap, so they stay on one line on wide screens and wrap only when the viewport requires it.
 - Uppercase labels use the mono face at 10–11 px with `0.05em`–`0.08em` tracking.
 - Numeric table columns are right-aligned and use the mono face.
 
