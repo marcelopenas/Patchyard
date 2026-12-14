@@ -17,12 +17,17 @@ export interface RepoRow {
   description: string | null
   language: string | null
   stars: number | null
+  forks: number | null
+  watchers: number | null
+  contributors: number | null
+  size_kb: number | null
+  license: string | null
+  popularity: number | null
   html_url: string | null
   topics: string | null
   archived: number | null
   external_prs: number | null
   engagement: string | null
-  min_contributor_tier: number | null
   health_json: string | null
   declared_json: string | null
   pushed_at: string | null
@@ -37,7 +42,7 @@ export interface ItemRow {
   provenance: string
   first_seen_at: string
   state: string
-  tier: number
+  complexity: number
   labels: string | null
   ghsa_id: string | null
   cve_id: string | null
@@ -75,12 +80,17 @@ export function rowToRepo(row: RepoRow, health: RepoHealth | null, now = new Dat
     description: row.description,
     language: row.language,
     stars: row.stars ?? 0,
+    forks: row.forks ?? 0,
+    watchers: row.watchers ?? 0,
+    contributors: row.contributors ?? 0,
+    sizeKb: row.size_kb ?? 0,
+    license: row.license,
+    popularity: row.popularity ?? 0,
     htmlUrl: row.html_url ?? `https://github.com/${row.owner}/${row.name}`,
     topics: parseJson<string[]>(row.topics) ?? [],
     archived: Boolean(row.archived),
     externalPrs: row.external_prs === null ? null : Boolean(row.external_prs),
     engagement: (row.engagement as RepoSummary['engagement']) ?? null,
-    minContributorTier: row.min_contributor_tier ?? 0,
     health,
     healthState: deriveHealthState(
       {
@@ -110,7 +120,7 @@ export function rowToFeedItem(row: FeedRow, health: RepoHealth | null, now = new
     source: row.source,
     provenance: row.provenance as Provenance,
     state: row.state as ItemState,
-    tier: row.tier,
+    complexity: row.complexity,
     labels: parseJson<string[]>(row.labels) ?? [],
     linkedGHSA: row.ghsa_id,
     linkedCVE: row.cve_id,

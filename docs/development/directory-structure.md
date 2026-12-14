@@ -72,14 +72,14 @@ src/client/
 │   ├── components/               # Pure UI components
 │   │   └── ui/                   # shadcn/ui primitives (button, dialog, sheet, input, …)
 │   │   ├── FeedTable.tsx         # Virtualized feed rows (TanStack Virtual)
-│   │   ├── FilterRail.tsx        # Sidebar filters (languages, levels, health, kinds)
+│   │   ├── FilterRail.tsx        # Sidebar filters (languages, complexity, license, ranges, health, kinds)
 │   │   ├── HelpDialog.tsx        # Keyboard shortcuts (?)
 │   │   ├── ItemDrawer.tsx        # Item detail + bookmark action (right drawer)
 │   │   ├── NotificationsPanel.tsx# Bell dropdown with mark-all-read
 │   │   └── Shell.tsx             # App shell: brand, nav, sidebar, shortcuts, outlets
 │   ├── lib/
 │   │   ├── auth-client.ts        # Better Auth React client (email/password + GitHub)
-│   │   ├── format.ts             # Age formatting, level labels, etc.
+│   │   ├── format.ts             # Age/date/number formatting and labels
 │   │   ├── queries.ts            # TanStack Query keys + fetchers (stale times, persisted cache)
 │   │   └── shortcuts.ts          # Shared keyboard shortcut list (HelpDialog + Settings)
 │   └── pages/                    # Route components
@@ -122,7 +122,7 @@ src/worker/
 │   │   ├── cache.ts              # KV response cache + Cache-Control helper
 │   │   ├── declarations.ts       # Apply .github/security-help.yml to repos
 │   │   ├── feed-query.ts         # Feed WHERE/ORDER/cursor builder (Valibot-validated filters)
-│   │   ├── github.ts             # GitHubClient: GraphQL only (search, advisories, files, health, budget)
+│   │   ├── github.ts             # GitHubClient: GraphQL (search, advisories, files, health) + REST contributor count
 │   │   ├── health.ts             # Repository health computation (median response, bus factor, etc.)
 │   │   ├── ingest.ts             # Job rotation + per-job runners (issues, advisories, health, declared, matching)
 │   │   ├── rate-limit.ts         # KV fixed-window API rate limiting
@@ -131,6 +131,7 @@ src/worker/
 │   └── test/
 │       ├── d1.ts                 # D1-compatible adapter over node:sqlite (applies all migrations/*.sql)
 │       ├── api.test.ts           # Hono routes against real SQLite schema
+│       ├── store.test.ts         # Repository metrics and complexity recomputation
 ```
 
 ### Worker notes
@@ -155,11 +156,12 @@ src/shared/
 ├── src/
 │   ├── index.ts                  # Public exports (schemas, types, constants)
 │   ├── domain.ts                 # Core domain types (Repo, Item, Advisory, Lead, Health, etc.)
+│   ├── metrics.ts                # Complexity (1–5) and popularity (0–100) formulas
 │   ├── feed.ts                   # FeedFilter schema + parseFeedFilters / cursor encoding
 │   ├── feed.test.ts              # Filter parsing, URL round-trips, invalid fallback
 │   ├── health.ts                 # Health computation + state thresholds
 │   ├── health.test.ts            # Thresholds, median, bus factor, external PR merge rate
-│   └── security-help.ts          # Maintainer declaration schema (engagement, needs, levels)
+│   └── security-help.ts          # Maintainer declaration schema (engagement, needs, difficulty hints)
 │   └── security-help.test.ts     # Minimal/full valid files, defaults, bounds, regex
 ```
 

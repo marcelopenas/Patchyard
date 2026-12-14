@@ -6,6 +6,10 @@ function graphqlHealth(overrides: Partial<GraphQLHealth['repository']> = {}): Gr
   return {
     repository: {
       stargazerCount: 1200,
+      forkCount: 60,
+      watchers: { totalCount: 100 },
+      diskUsage: 25_000,
+      licenseInfo: { spdxId: 'MIT', name: 'MIT License' },
       pushedAt: '2026-05-30T00:00:00Z',
       isArchived: false,
       primaryLanguage: { name: 'Rust' },
@@ -53,13 +57,19 @@ function graphqlHealth(overrides: Partial<GraphQLHealth['repository']> = {}): Gr
 
 describe('computeHealth', () => {
   it('computes health from GraphQL data and excludes owner PRs', () => {
-    const result = computeHealth(graphqlHealth(), 'owner', 3, new Date('2026-06-01T00:00:00Z'))
-    expect(result.repo).toEqual({
+    const result = computeHealth(graphqlHealth(), 'owner', 3, 20, new Date('2026-06-01T00:00:00Z'))
+    expect(result.repo).toMatchObject({
       stars: 1200,
       language: 'Rust',
       pushedAt: '2026-05-30T00:00:00Z',
       archived: false,
+      forks: 60,
+      watchers: 100,
+      sizeKb: 25_000,
+      license: 'MIT',
+      contributors: 20,
     })
+    expect(result.repo.popularity).toBeGreaterThan(0)
     expect(result.health.externalPrsOpened).toBe(2)
     expect(result.health.externalPrsMerged).toBe(1)
     expect(result.health.externalPrMergeRate).toBe(0.5)

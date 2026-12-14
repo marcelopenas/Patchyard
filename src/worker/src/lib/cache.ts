@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 import type { AppEnv } from '../app-env'
 
-const CACHE_VERSION = 'v2'
+const CACHE_VERSION = 'v3'
 
 /** Long enough to survive between hourly cron runs, short enough to stay fresh. */
 export const CACHE_TTL = {

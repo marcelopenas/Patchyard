@@ -55,12 +55,17 @@ export interface RepoSummary {
   description: string | null
   language: string | null
   stars: number
+  forks: number
+  watchers: number
+  contributors: number
+  sizeKb: number
+  license: string | null
+  popularity: number
   htmlUrl: string
   topics: string[]
   archived: boolean
   externalPrs: boolean | null
   engagement: EngagementMode | null
-  minContributorTier: number
   health: RepoHealth | null
   healthState: HealthState
   declared: DeclaredHelp | null
@@ -77,7 +82,7 @@ export interface FeedItem {
   source: string
   provenance: Provenance
   state: ItemState
-  tier: number
+  complexity: number
   labels: string[]
   linkedGHSA: string | null
   linkedCVE: string | null

@@ -108,6 +108,26 @@ export function RepoPage() {
           <dd>{health?.openSecurityItems ?? 0}</dd>
         </div>
         <div>
+          <dt>Popularity</dt>
+          <dd>{repo.popularity}/100</dd>
+        </div>
+        <div>
+          <dt>License</dt>
+          <dd>{repo.license ?? 'No license'}</dd>
+        </div>
+        <div>
+          <dt>Contributors</dt>
+          <dd>{formatNumber(repo.contributors)}</dd>
+        </div>
+        <div>
+          <dt>Forks</dt>
+          <dd>{formatNumber(repo.forks)}</dd>
+        </div>
+        <div>
+          <dt>Watchers</dt>
+          <dd>{formatNumber(repo.watchers)}</dd>
+        </div>
+        <div>
           <dt>SECURITY.md</dt>
           <dd>{health?.hasSecurityPolicy ? 'Yes' : 'No'}</dd>
         </div>
@@ -144,10 +164,6 @@ export function RepoPage() {
             <div>
               <dt>External PRs</dt>
               <dd>{repo.declared.external_prs ? 'Accepted' : 'Not accepted'}</dd>
-            </div>
-            <div>
-              <dt>Suggested level</dt>
-              <dd>L{repo.declared.min_contributor_tier}</dd>
             </div>
             <div>
               <dt>Setup under 5 min</dt>

@@ -13,7 +13,7 @@ The SPA lives in `src/client/`. The authoritative file tree is in [Directory str
 - **`src/router.tsx`** — TanStack Router tree; route params (`/repos/$owner/$name`, `/u/$login`) and `validateSearch` on `/feed`.
 - **`src/api.ts`** — typed fetch wrapper; adds `x-patchyard-request: 1` to mutations and reads `VITE_API_URL` for the origin.
 - **`src/lib/auth-client.ts`** — `better-auth/react` client used by `/signin` (email/password + GitHub) and sign-out.
-- **`src/lib/`** — `queries.ts` (TanStack Query keys + fetchers), `format.ts` (age/level labels), `shortcuts.ts` (shared shortcut list used by the help dialog and Settings).
+- **`src/lib/`** — `queries.ts` (TanStack Query keys + fetchers), `format.ts` (age/number labels), `shortcuts.ts` (shared shortcut list used by the help dialog and Settings).
 - **`src/components/`** — pure UI: `Shell` (top bar, session banner, nav, notifications panel), `FeedTable` (virtualized rows), `FilterRail`, `ItemDrawer` (detail + bookmark action), `NotificationsPanel`, `HelpDialog`, and `skeletons.tsx` (table/list/stats placeholders). `components/ui/` holds the generated shadcn/ui primitives.
 - **`src/pages/`** — one component per route (see [Pages](pages.md)); `SignInPage` renders the email/password and GitHub options.
 

@@ -46,7 +46,7 @@ The scheduler is **Cloudflare Cron Triggers** configured under `[triggers] crons
 
 - **24 invocations/day** at `0 * * * *`; each invocation warms the KV cache and runs one ingestion job.
 - **15-minute wall-clock limit** per Cron Trigger invocation. The slowest job is `issues`: up to 50 paced searches at ~2.2 s spacing (~110 s), well inside the limit. `ctx.waitUntil()` tasks settle before the invocation completes.
-- **GitHub limits:** GraphQL has 5,000 points/hour; search is capped at 30 requests/minute, so the issues job paces requests at roughly 27/minute. KV stores a budget snapshot and the client refuses to spend the last five points.
+- **GitHub limits:** GraphQL has 5,000 points/hour; search is capped at 30 requests/minute, so the issues job paces requests at roughly 27/minute; REST core has 5,000 requests/hour and is used once per repository for contributor counts. KV stores budget snapshots and the client refuses to spend the last five points.
 - **Cloudflare usage:** 24 scheduled invocations/day plus D1 and KV operations, comfortably within the free tier.
 
 Local runs use the same handler through `curl http://localhost:8787/cdn-cgi/local/scheduled` or `bun run ingest:local`. In production, past runs are visible under **Workers → patchyard → Settings → Trigger Events**, and logs under Workers Logs.

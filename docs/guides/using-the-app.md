@@ -21,7 +21,7 @@ The SPA is a single top bar (`Shell.tsx`) with four primary destinations, plus s
 
 ## Core flows
 
-- **Browse the feed.** Filters (languages, kinds, provenance, stars, comments, activity, health, level, engagement, sort) live in the URL as query parameters, so a filtered feed is linkable and survives reloads. See [Feed and ingestion](feed.md) for the full filter contract and provenance/trust ranking.
+- **Browse the feed.** Filters (languages, kinds, provenance, stars, popularity, comments, activity, health, complexity, license, engagement, sort) live in the URL as query parameters, so a filtered feed is linkable and survives reloads. See [Feed and ingestion](feed.md) for the full filter contract and provenance/trust ranking.
 - **Open an item.** Click a row (or use the keyboard) to open the right-hand drawer with the item detail and a Save bookmark action.
 - **Save bookmarks.** Saving is private and acts as a bookmark for work you may want to pick up. It does not claim or assign the item, and multiple people can save the same item. Assignment and progress stay in Git.
 - **Save work.** Presets and watchlists are owned per user; the `matching` job turns new feed items that match them into notifications.

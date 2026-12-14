@@ -1,7 +1,8 @@
 import * as v from 'valibot'
 import { ENGAGEMENT_MODES, HEALTH_STATES, ITEM_KINDS, PROVENANCES } from './domain'
+import { COMPLEXITY_MAX, POPULARITY_MAX } from './metrics'
 
-export const FEED_SORTS = ['match', 'newest', 'stars', 'activity'] as const
+export const FEED_SORTS = ['match', 'newest', 'stars', 'popularity', 'activity'] as const
 export const DEFAULT_FEED_LIMIT = 50
 export const MAX_FEED_LIMIT = 100
 
@@ -18,7 +19,19 @@ export const FeedFiltersSchema = v.object({
   externalPrs: v.optional(v.boolean(), false),
   engagement: v.optional(v.picklist(['all', ...ENGAGEMENT_MODES]), 'all'),
   health: v.optional(v.picklist(['all', ...HEALTH_STATES]), 'all'),
-  minTier: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2)), 0),
+  minComplexity: v.optional(
+    v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(COMPLEXITY_MAX)),
+    0
+  ),
+  license: v.optional(v.pipe(v.string(), v.maxLength(64)), 'all'),
+  popularityMin: v.optional(
+    v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(POPULARITY_MAX)),
+    0
+  ),
+  popularityMax: v.optional(
+    v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(POPULARITY_MAX))),
+    null
+  ),
   sort: v.optional(v.picklist(FEED_SORTS), 'match'),
   limit: v.optional(
     v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_FEED_LIMIT)),
@@ -41,7 +54,10 @@ const DEFAULT_FILTERS: FeedFilters = {
   externalPrs: false,
   engagement: 'all',
   health: 'all',
-  minTier: 0,
+  minComplexity: 0,
+  license: 'all',
+  popularityMin: 0,
+  popularityMax: null,
   sort: 'match',
   limit: DEFAULT_FEED_LIMIT,
 }
@@ -84,7 +100,10 @@ export function parseFeedFilters(params: URLSearchParams): FeedFilters {
     externalPrs: params.get('externalPrs') === '1',
     engagement: params.get('engagement') ?? undefined,
     health: params.get('health') ?? undefined,
-    minTier: numeric(params.get('minTier')),
+    minComplexity: numeric(params.get('minComplexity')),
+    license: params.get('license') ?? undefined,
+    popularityMin: numeric(params.get('popularityMin')),
+    popularityMax: nullableNumeric(params.get('popularityMax')),
     sort: params.get('sort') ?? undefined,
     limit: numeric(params.get('limit')),
   })
@@ -104,7 +123,10 @@ export function safeFeedFilters(params: URLSearchParams): FeedFilters {
     externalPrs: params.get('externalPrs') === '1',
     engagement: params.get('engagement') ?? undefined,
     health: params.get('health') ?? undefined,
-    minTier: numeric(params.get('minTier')),
+    minComplexity: numeric(params.get('minComplexity')),
+    license: params.get('license') ?? undefined,
+    popularityMin: numeric(params.get('popularityMin')),
+    popularityMax: nullableNumeric(params.get('popularityMax')),
     sort: params.get('sort') ?? undefined,
     limit: numeric(params.get('limit')),
   })
@@ -125,7 +147,10 @@ export function feedFiltersToSearchParams(filters: FeedFilters): URLSearchParams
   if (filters.externalPrs) params.set('externalPrs', '1')
   if (filters.engagement !== 'all') params.set('engagement', filters.engagement)
   if (filters.health !== 'all') params.set('health', filters.health)
-  if (filters.minTier > 0) params.set('minTier', String(filters.minTier))
+  if (filters.minComplexity > 0) params.set('minComplexity', String(filters.minComplexity))
+  if (filters.license !== 'all') params.set('license', filters.license)
+  if (filters.popularityMin > 0) params.set('popularityMin', String(filters.popularityMin))
+  if (filters.popularityMax !== null) params.set('popularityMax', String(filters.popularityMax))
   if (filters.sort !== 'match') params.set('sort', filters.sort)
   if (filters.limit !== DEFAULT_FEED_LIMIT) params.set('limit', String(filters.limit))
   return params

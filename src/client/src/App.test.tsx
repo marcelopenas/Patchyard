@@ -4,6 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { createAppRouter } from './router'
 
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver
+}
+
 const item: FeedItem = {
   id: 'i1',
   repo: {
@@ -14,12 +22,17 @@ const item: FeedItem = {
     description: 'Authentication library',
     language: 'Rust',
     stars: 1200,
+    forks: 80,
+    watchers: 120,
+    contributors: 40,
+    sizeKb: 12_000,
+    license: 'MIT',
+    popularity: 65,
     htmlUrl: 'https://github.com/acme/auth',
     topics: [],
     archived: false,
     externalPrs: true,
     engagement: 'public-pr',
-    minContributorTier: 0,
     health: {
       medianResponseDays: 2,
       externalPrMergeRate: 0.5,
@@ -45,7 +58,7 @@ const item: FeedItem = {
   source: 'github:acme/auth#1',
   provenance: 'detected',
   state: 'open',
-  tier: 1,
+  complexity: 2,
   labels: ['security'],
   linkedGHSA: null,
   linkedCVE: null,

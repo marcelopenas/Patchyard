@@ -21,8 +21,8 @@ export async function loadRepoRow(
   return db
     .prepare(
       `SELECT id, owner, name, description, language, stars, html_url, topics, archived,
-              external_prs, engagement, min_contributor_tier, health_json, declared_json,
-              pushed_at, fetched_at
+              external_prs, engagement, forks, watchers, contributors, size_kb, license,
+              popularity, health_json, declared_json, pushed_at, fetched_at
        FROM repos WHERE owner = ? COLLATE NOCASE AND name = ? COLLATE NOCASE`
     )
     .bind(owner, name)
@@ -97,8 +97,9 @@ export async function loadAdvisories(
       `SELECT a.id AS advisory_id, a.ghsa_id, a.cve_id, a.summary, a.severity,
               a.html_url, a.published_at, a.updated_at, a.repo_id,
               r.id AS id, r.owner, r.name, r.description, r.language, r.stars, r.html_url AS repo_html_url,
-              r.topics, r.archived, r.external_prs, r.engagement, r.min_contributor_tier,
-              r.health_json, r.declared_json, r.pushed_at, r.fetched_at
+              r.topics, r.archived, r.external_prs, r.engagement, r.forks, r.watchers,
+              r.contributors, r.size_kb, r.license, r.popularity, r.health_json,
+              r.declared_json, r.pushed_at, r.fetched_at
        FROM advisories a LEFT JOIN repos r ON r.id = a.repo_id
        ${clauses}
        ORDER BY a.published_at DESC LIMIT ? OFFSET ?`
@@ -115,12 +116,17 @@ export async function loadAdvisories(
           description: row.description as string | null,
           language: row.language as string | null,
           stars: row.stars as number | null,
+          forks: row.forks as number | null,
+          watchers: row.watchers as number | null,
+          contributors: row.contributors as number | null,
+          size_kb: row.size_kb as number | null,
+          license: row.license as string | null,
+          popularity: row.popularity as number | null,
           html_url: (row.repo_html_url as string | null) ?? null,
           topics: row.topics as string | null,
           archived: row.archived as number | null,
           external_prs: row.external_prs as number | null,
           engagement: row.engagement as string | null,
-          min_contributor_tier: row.min_contributor_tier as number | null,
           health_json: row.health_json as string | null,
           declared_json: row.declared_json as string | null,
           pushed_at: row.pushed_at as string | null,
