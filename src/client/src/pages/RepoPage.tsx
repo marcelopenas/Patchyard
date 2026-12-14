@@ -17,13 +17,6 @@ export function RepoPage() {
   const queryClient = useQueryClient()
   const [drawerItem, setDrawerItem] = useState<FeedItem | null>(null)
 
-  const claim = useMutation({
-    mutationFn: (item: FeedItem) => api.claim(item.repo.id, item.id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['repo', owner, name] })
-      queryClient.invalidateQueries({ queryKey: ['feed'] })
-    },
-  })
   const saveLead = useMutation({
     mutationFn: (item: FeedItem) => api.saveLead(item.repo.id, item.id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['leads'] }),
@@ -179,10 +172,7 @@ export function RepoPage() {
           item={drawerItem}
           user={me.data?.user ?? null}
           onClose={() => setDrawerItem(null)}
-          onClaim={() => claim.mutate(drawerItem)}
           onSave={() => saveLead.mutate(drawerItem)}
-          claimPending={claim.isPending}
-          claimError={claim.error instanceof Error ? claim.error.message : null}
           savePending={saveLead.isPending}
           saveError={saveLead.error instanceof Error ? saveLead.error.message : null}
         />

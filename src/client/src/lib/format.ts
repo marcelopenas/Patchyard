@@ -79,13 +79,3 @@ export function severityClass(severity: string | null): string {
       return 'severity'
   }
 }
-
-export function claimTemplate(itemTitle: string, repoFullName: string): string {
-  return `Hi ${repoFullName} maintainers,
-
-I would like to work on "${itemTitle}". I plan to reproduce the issue, add a regression test, and open a pull request that explains the change.
-
-AI assistance: none used / used for <describe>. I reviewed and tested all generated code.
-
-Thanks!`
-}

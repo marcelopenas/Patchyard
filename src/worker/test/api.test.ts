@@ -510,11 +510,11 @@ describe('sessions and account API', () => {
     expect(list.presets[0].name).toBe('Rust auth')
   })
 
-  it('enforces the active-claim cap and item state', async () => {
-    const headers = await signIn()
-    const claim = (body: unknown) =>
+  it('saves bookmarks without claiming the item or blocking other users', async () => {
+    const aliceHeaders = await signIn()
+    const save = (headers: Record<string, string>, body: unknown) =>
       request(
-        '/api/claims',
+        '/api/leads',
         {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-patchyard-request': '1' },
@@ -523,38 +523,58 @@ describe('sessions and account API', () => {
         headers
       )
 
-    for (const id of ['i6', 'i7']) {
-      await db
-        .prepare(
-          `INSERT INTO items (id, repo_id, kind, source, provenance, state, tier, labels, title,
-                              url, first_seen_at, created_at, updated_at, comments)
-           VALUES (?, '1', 'github-issue', ?, 'detected', 'open', 0, '[]', 'Extra work',
-                   'https://github.com/acme/auth/issues/extra', ?, ?, ?, 0)`
-        )
-        .bind(id, `github:${id}`, iso(5), iso(5), iso(5))
-        .run()
-    }
-
-    expect((await claim({ repoId: '1', itemId: 'i2' })).status).toBe(201)
-    expect((await claim({ repoId: '1', itemId: 'i1' })).status).toBe(201)
-    expect((await claim({ repoId: '2', itemId: 'i3' })).status).toBe(201)
-    expect((await claim({ repoId: '3', itemId: 'i4' })).status).toBe(201)
-    expect((await claim({ repoId: '1', itemId: 'i6' })).status).toBe(201)
+    expect((await save(aliceHeaders, { repoId: '1', itemId: 'i1' })).status).toBe(201)
+    expect((await save(aliceHeaders, { repoId: '1', itemId: 'i1' })).status).toBe(201)
 
     const state = await db
       .prepare('SELECT state FROM items WHERE id = ?')
       .bind('i1')
       .first<{ state: string }>()
-    expect(state?.state).toBe('claimed')
+    expect(state?.state).toBe('open')
 
-    expect((await claim({ repoId: '1', itemId: 'i7' })).status).toBe(409)
-    expect((await claim({ repoId: '1', itemId: 'i5' })).status).toBe(409)
-
-    const claims = (await (await request('/api/claims', {}, headers)).json()) as {
-      claims: Array<{ status: string }>
+    const aliceList = (await (await request('/api/leads', {}, aliceHeaders)).json()) as {
+      leads: Array<{ id: string; item: { id: string }; savedAt: string }>
     }
-    expect(claims.claims).toHaveLength(5)
-    expect(claims.claims[0].status).toBe('interested')
+    expect(aliceList.leads).toHaveLength(1)
+    expect(aliceList.leads[0]?.item.id).toBe('i1')
+    expect(aliceList.leads[0]?.savedAt).toBeTruthy()
+
+    await db
+      .prepare(
+        `INSERT INTO users (id, login, email, profile_public)
+         VALUES ('u2', 'bob', 'bob@example.com', 0)`
+      )
+      .run()
+    await db
+      .prepare(
+        `INSERT INTO accounts (id, user_id, provider_id, account_id, password)
+         VALUES ('acc-u2', 'u2', 'credential', 'u2', ?)`
+      )
+      .bind(await hashPassword(TEST_PASSWORD))
+      .run()
+    const bobHeaders = await signIn('bob@example.com')
+    expect((await save(bobHeaders, { repoId: '1', itemId: 'i1' })).status).toBe(201)
+
+    const bobList = (await (await request('/api/leads', {}, bobHeaders)).json()) as {
+      leads: Array<{ item: { id: string } }>
+    }
+    expect(bobList.leads).toHaveLength(1)
+    expect(bobList.leads[0]?.item.id).toBe('i1')
+
+    const remove = await request(
+      `/api/leads/${aliceList.leads[0]?.id}`,
+      { method: 'DELETE', headers: { 'x-patchyard-request': '1' } },
+      aliceHeaders
+    )
+    expect(remove.status).toBe(200)
+    const empty = (await (await request('/api/leads', {}, aliceHeaders)).json()) as {
+      leads: unknown[]
+    }
+    expect(empty.leads).toHaveLength(0)
+    const bobStill = (await (await request('/api/leads', {}, bobHeaders)).json()) as {
+      leads: unknown[]
+    }
+    expect(bobStill.leads).toHaveLength(1)
   })
 })
 

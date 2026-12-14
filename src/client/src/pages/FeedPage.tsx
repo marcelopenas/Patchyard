@@ -56,14 +56,6 @@ export function FeedPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['presets'] }),
   })
 
-  const claim = useMutation({
-    mutationFn: (item: FeedItem) => api.claim(item.repo.id, item.id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['feed'] })
-      queryClient.invalidateQueries({ queryKey: ['claims'] })
-    },
-  })
-
   const saveLead = useMutation({
     mutationFn: (item: FeedItem) => api.saveLead(item.repo.id, item.id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['leads'] }),
@@ -99,10 +91,6 @@ export function FeedPage() {
         event.preventDefault()
         setDrawerItem(items[selectedIndex])
       }
-      if (event.key === 'c' && activeItem) {
-        event.preventDefault()
-        claim.mutate(activeItem)
-      }
       if (event.key === 's' && activeItem) {
         event.preventDefault()
         saveLead.mutate(activeItem)
@@ -110,17 +98,11 @@ export function FeedPage() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [items, selectedIndex, activeItem, claim, saveLead])
+  }, [items, selectedIndex, activeItem, saveLead])
 
-  const total = feed.data?.pages[0]?.total ?? 0
   const pageError = feed.error instanceof Error ? feed.error.message : null
   const feedUnauthorized = feed.error instanceof ApiError && feed.error.status === 401
-  const actionError =
-    claim.error instanceof Error
-      ? claim.error.message
-      : saveLead.error instanceof Error
-        ? saveLead.error.message
-        : null
+  const actionError = saveLead.error instanceof Error ? saveLead.error.message : null
 
   return (
     <div className="feed-layout">
@@ -136,15 +118,6 @@ export function FeedPage() {
       />
 
       <section className="feed-main" aria-label="Feed">
-        <header className="page-header">
-          <div>
-            <h1>Security work</h1>
-            <p className="page-subtitle">
-              {total} open item{total === 1 ? '' : 's'}.
-            </p>
-          </div>
-        </header>
-
         {actionError ? <div className="form-error">{actionError}</div> : null}
 
         {feed.isLoading || (feed.isFetching && items.length === 0) ? (
@@ -220,10 +193,7 @@ export function FeedPage() {
           item={drawerItem}
           user={me.data?.user ?? null}
           onClose={() => setDrawerItem(null)}
-          onClaim={() => claim.mutate(drawerItem)}
           onSave={() => saveLead.mutate(drawerItem)}
-          claimPending={claim.isPending}
-          claimError={claim.error instanceof Error ? claim.error.message : null}
           savePending={saveLead.isPending}
           saveError={saveLead.error instanceof Error ? saveLead.error.message : null}
         />

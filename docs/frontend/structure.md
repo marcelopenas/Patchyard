@@ -14,7 +14,7 @@ The SPA lives in `src/client/`. The authoritative file tree is in [Directory str
 - **`src/api.ts`** — typed fetch wrapper; adds `x-patchyard-request: 1` to mutations and reads `VITE_API_URL` for the origin.
 - **`src/lib/auth-client.ts`** — `better-auth/react` client used by `/signin` (email/password + GitHub) and sign-out.
 - **`src/lib/`** — `queries.ts` (TanStack Query keys + fetchers), `format.ts` (age/level labels), `shortcuts.ts` (shared shortcut list used by the help dialog and Settings).
-- **`src/components/`** — pure UI: `Shell` (top bar, session banner, nav, notifications panel), `FeedTable` (virtualized rows), `FilterRail`, `ItemDrawer` (detail + claim checklist), `NotificationsPanel`, `HelpDialog`, and `skeletons.tsx` (table/list/stats placeholders). `components/ui/` holds the generated shadcn/ui primitives.
+- **`src/components/`** — pure UI: `Shell` (top bar, session banner, nav, notifications panel), `FeedTable` (virtualized rows), `FilterRail`, `ItemDrawer` (detail + bookmark action), `NotificationsPanel`, `HelpDialog`, and `skeletons.tsx` (table/list/stats placeholders). `components/ui/` holds the generated shadcn/ui primitives.
 - **`src/pages/`** — one component per route (see [Pages](pages.md)); `SignInPage` renders the email/password and GitHub options.
 
 ## Styling
@@ -26,7 +26,7 @@ Tailwind CSS v4 (theme + utilities, no preflight) is enabled in `src/styles.css`
 - **Vite** dev server runs the Worker in-process via `@cloudflare/vite-plugin` (one origin, `workerd`, HMR); `vite-plugin-pwa` precaches assets with `registerType: 'autoUpdate'`. Tailwind runs through `@tailwindcss/vite`.
 - **`@/` alias** maps to `src/client/src` (tsconfig `paths`, Vite `resolve.alias`, Vitest) so shadcn components resolve consistently.
 - **Tests**: Vitest + jsdom + Testing Library (`vitest.config.ts`); see [Testing](../development/testing.md).
-- **Query cache**: `App.tsx` wraps the router in `PersistQueryClientProvider` with a `localStorage` persister. Public queries survive reloads (`maxAge` 24 h); private scopes (`me`, presets, watchlists, leads, claims, notifications, settings, maintainer repos) are excluded.
+- **Query cache**: `App.tsx` wraps the router in `PersistQueryClientProvider` with a `localStorage` persister. Public queries survive reloads (`maxAge` 24 h); private scopes (`me`, presets, watchlists, leads, notifications, settings, maintainer repos) are excluded.
 - **Loading states**: pages render shadcn `Skeleton` placeholders (`TableSkeleton`, `ListSkeleton`, `StatsSkeleton`) while TanStack Query is pending, then swap in content. Filter/severity changes run through `useTransition`, dimming the current list while the next query resolves (`aria-busy`, `opacity-60`).
 
 ## Build output

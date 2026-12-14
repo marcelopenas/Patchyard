@@ -11,7 +11,7 @@ Patchyard is one Bun workspaces monorepo with three packages plus migrations, do
 | Layer | Package | Responsibility |
 | --- | --- | --- |
 | SPA | `@patchyard/client` | React + Vite app: landing, feed, filters, drawers, dialogs, settings. Talks to `/api/*` |
-| API | `@patchyard/worker` | Hono app on a Cloudflare Worker: auth, feed, repos, presets, watchlists, leads, claims, notifications, settings, push, export/delete, health; plus the `scheduled` (cron) handler |
+| API | `@patchyard/worker` | Hono app on a Cloudflare Worker: auth, feed, repos, presets, watchlists, saved bookmarks, notifications, settings, push, export/delete, health; plus the `scheduled` (cron) handler |
 | Shared | `@patchyard/shared` | Valibot schemas, domain types, constants imported by **both** sides so client and worker cannot drift |
 | Data | `migrations/` | D1 SQL migrations, applied in lexicographic order |
 
@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 1. **Ingestion.** The `scheduled` handler (`0 * * * *`) refreshes the public cache, then runs one ingestion job per invocation, least-recently-run first, resuming via cursors in `ingest_state`. The five jobs rotate about every five hours; GitHub searches are paced for the 30/minute search limit. Jobs: `issues`, `advisories`, `health`, `declared`, `matching`. Every job uses GitHub GraphQL, which has no anonymous access: set `GITHUB_API_TOKEN` (read-only) or the GitHub jobs are skipped.
-2. **Storage.** D1 (`DB` binding) holds repos, items, advisories, claims, sessions, notifications, settings and the like. KV stores API rate-limit counters, the public response cache and GitHub GraphQL budget snapshots.
+2. **Storage.** D1 (`DB` binding) holds repos, items, advisories, saved bookmarks, sessions, notifications, settings and the like. KV stores API rate-limit counters, the public response cache and GitHub GraphQL budget snapshots.
 3. **Serving.** The Cloudflare Vite plugin builds the SPA to `dist/client/` and the Worker to `dist/worker/`; the Worker's `[assets]` binding serves the SPA with SPA fallback (plus a Worker fallback for navigation requests); only `/api/*` runs Worker code.
 4. **Validation.** Every request/response body is schema-inferred from `@patchyard/shared` — invalid feed filters fail `400` instead of being silently ignored.
 

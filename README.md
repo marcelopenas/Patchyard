@@ -1,6 +1,6 @@
 # Patchyard <img src="icon.svg" align="right" width="150" alt="Patchyard logo">
 
-Patchyard is a filterable aggregator for unassigned security issues across open-source repositories. It indexes public tickets tagged for security hardening, advisory triage, and vulnerability fixes, making it straightforward for security engineers to discover, filter, and claim real-world issues awaiting contributors.
+Patchyard is a filterable aggregator for security issues across open-source repositories. It indexes public tickets tagged for security hardening, advisory triage, and vulnerability fixes, making it straightforward for security engineers to discover, filter, and save real-world issues they want to work on.
 
 ![Technology stack](https://i.icoziv.workers.dev/icons?i=typescript%2Cvite%2Cpwa%2Creactjs%2Ctanstack%2Cshadcnui%2Ctailwindcss%2Chono%2Cvalibot%2Csqlite%2Cworkers%2Cgraphql&t=dark&perline=17&gap=sm)
 
@@ -11,9 +11,9 @@ Patchyard is a filterable aggregator for unassigned security issues across open-
 
 - **Unified Discovery:** Aggregates fragmented security issues and advisory feeds into a single searchable index.
 
-- **Repository Health Signals:** Displays repository activity, maintenance metrics, and assignment status alongside each issue.
+- **Repository Health Signals:** Displays repository activity and maintenance metrics alongside each issue.
 
-- **Watchlists & Notifications:** Track specific repositories, stacks, or labels and receive alerts when new unassigned issues drop.
+- **Watchlists & Notifications:** Track specific repositories, stacks, or labels and receive alerts when new matching items appear.
 
 - **Aggregation Only:** Indexes public issues, advisories and maintainer declarations with links to each source. It does not track contributions, score accounts or assign tiers.
 

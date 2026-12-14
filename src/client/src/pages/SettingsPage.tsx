@@ -263,7 +263,7 @@ export function SettingsPage() {
                     <p className="muted">
                       GitHub tokens stay server-side and are encrypted with{' '}
                       <code>SESSION_SECRET</code>. Account deletion removes sessions, presets,
-                      watchlists, leads, claims, notifications and push subscriptions.
+                      watchlists, saved items, notifications and push subscriptions.
                     </p>
                     <div className="action-row">
                       <Button variant="outline" onClick={exportData}>

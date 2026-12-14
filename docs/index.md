@@ -9,7 +9,7 @@ Patchyard (OSS Security Matchmaker) is an open-source aggregator that helps secu
 !!! warning "Status"
 
     M2 (schema, ingestion, feed, filters and repository health) is complete.
-    The API and SPA also ship auth, presets, watchlists, leads, claims, public
+    The API and SPA also ship auth, presets, watchlists, saved bookmarks, public
     profiles and in-app notifications. Remaining work (email/webhook delivery,
     hardening) spans M3–M7.
 
@@ -19,7 +19,7 @@ Patchyard (OSS Security Matchmaker) is an open-source aggregator that helps secu
 
 - [Getting started](guides/getting-started.md) — prerequisites, install, and how to run the app and these docs locally.
 - [Running locally](guides/running-locally.md) — the dev loop, local ingestion, resetting local state, common problems.
-- [Using the app](guides/using-the-app.md) — pages, core flows (feed, claims, watchlists, notifications), data export/delete.
+- [Using the app](guides/using-the-app.md) — pages, core flows (feed, saved bookmarks, watchlists, notifications), data export/delete.
 - [Feed and ingestion](guides/feed.md) — how GitHub data becomes the feed, the filter and cursor contract, and how to populate a local database.
 
 ### Development

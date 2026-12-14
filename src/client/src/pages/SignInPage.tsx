@@ -98,8 +98,8 @@ export function SignInPage() {
             </CardTitle>
             <CardDescription>
               {mode === 'signin'
-                ? 'Browse security work, save leads, and keep your claims in one place.'
-                : 'Track leads and claims, and get matched with projects that need your skills.'}
+                ? 'Browse security work and save bookmarks for the issues you want to pick up.'
+                : 'Save bookmarks and get matched with projects that need your skills.'}
             </CardDescription>
           </CardHeader>
 
@@ -161,7 +161,8 @@ export function SignInPage() {
                     maxLength={39}
                   />
                   <span className="text-xs text-muted-foreground">
-                    Your public handle. Use your GitHub login if you want claims to match.
+                    Your public handle. Use your GitHub login if you want your profile to match
+                    GitHub.
                   </span>
                 </div>
               ) : null}

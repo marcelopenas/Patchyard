@@ -24,7 +24,7 @@ account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
 
 | Binding | Kind | Configuration | Purpose |
 | --- | --- | --- | --- |
-| `DB` | D1 database | `database_name = "patchyard"`, `migrations_dir = "../../migrations"` | All tables (repos, items, claims, sessions, notifications, …) |
+| `DB` | D1 database | `database_name = "patchyard"`, `migrations_dir = "../../migrations"` | All tables (repos, items, sessions, notifications, …) |
 | `KV` | KV namespace | binding `KV` | API rate-limit counters, public response cache, GitHub GraphQL budget snapshots |
 | `ASSETS` | Static assets | `directory = "../../dist/client"`, `not_found_handling = "single-page-application"` | Serves the built SPA; unknown paths rewrite to `index.html` |
 

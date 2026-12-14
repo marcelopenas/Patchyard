@@ -62,26 +62,6 @@ export const WatchlistItemInputSchema = v.object({
 export const LeadInputSchema = v.object({
   repoId: v.pipe(v.string(), v.minLength(1)),
   itemId: v.pipe(v.string(), v.minLength(1)),
-  status: v.optional(
-    v.picklist(['saved', 'interested', 'pr-opened', 'merged', 'dropped']),
-    'saved'
-  ),
-  prUrl: v.optional(v.nullable(v.pipe(v.string(), v.url())), null),
-})
-
-export const LeadUpdateSchema = v.object({
-  status: v.optional(v.picklist(['saved', 'interested', 'pr-opened', 'merged', 'dropped'])),
-  prUrl: v.optional(v.nullable(v.pipe(v.string(), v.url()))),
-})
-
-export const ClaimInputSchema = v.object({
-  repoId: v.pipe(v.string(), v.minLength(1)),
-  itemId: v.pipe(v.string(), v.minLength(1)),
-})
-
-export const ClaimUpdateSchema = v.object({
-  status: v.optional(v.picklist(['interested', 'pr-opened', 'merged', 'dropped'])),
-  prUrl: v.optional(v.nullable(v.pipe(v.string(), v.url()))),
 })
 
 export const SettingsSchema = v.object({

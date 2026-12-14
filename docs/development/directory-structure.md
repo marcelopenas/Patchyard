@@ -74,7 +74,7 @@ src/client/
 │   │   ├── FeedTable.tsx         # Virtualized feed rows (TanStack Virtual)
 │   │   ├── FilterRail.tsx        # Sidebar filters (languages, levels, health, kinds)
 │   │   ├── HelpDialog.tsx        # Keyboard shortcuts (?)
-│   │   ├── ItemDrawer.tsx        # Item detail + claim checklist (right drawer)
+│   │   ├── ItemDrawer.tsx        # Item detail + bookmark action (right drawer)
 │   │   ├── NotificationsPanel.tsx# Bell dropdown with mark-all-read
 │   │   └── Shell.tsx             # App shell: brand, nav, sidebar, shortcuts, outlets
 │   ├── lib/
@@ -89,7 +89,7 @@ src/client/
 │       ├── RepoPage.tsx          # Repository detail at `/repos/:owner/:name`
 │       ├── ProfilePage.tsx       # Contributor profile at `/profile/:login`
 │       ├── WatchlistsPage.tsx    # Saved filter presets at `/watchlists`
-│       ├── LeadsPage.tsx         # Saved leads at `/leads`
+│       ├── LeadsPage.tsx         # Saved bookmarks at `/leads`
 │       ├── SignInPage.tsx        # GitHub + email/password sign-in at `/signin`
 │       └── SettingsPage.tsx      # Account + push at `/settings`
 ```
@@ -113,7 +113,7 @@ src/worker/
 ├── worker-configuration.d.ts     # Auto-generated Cloudflare bindings types
 ├── src/
 │   ├── index.ts                  # Hono app + scheduled export
-│   ├── api.ts                    # All routes (feed, auth, repos, presets, watchlists, claims, notifications, settings, push, export/delete, health)
+│   ├── api.ts                    # All routes (feed, auth, repos, presets, watchlists, saved bookmarks, notifications, settings, push, export/delete, health)
 │   ├── app-env.ts                # AppBindings type (DB, KV, ASSETS, secrets, vars)
 │   ├── lib/
 │   │   ├── api-helpers.ts        # Small helpers (requireDb, requireUser, json)
@@ -127,11 +127,10 @@ src/worker/
 │   │   ├── ingest.ts             # Job rotation + per-job runners (issues, advisories, health, declared, matching)
 │   │   ├── rate-limit.ts         # KV fixed-window API rate limiting
 │   │   ├── rows.ts               # D1 row → domain mappers
-│   │   └── store.ts              # upsertRepo, upsertItem, claim helpers
+│   │   └── store.ts              # upsertRepo, upsertItem
 │   └── test/
 │       ├── d1.ts                 # D1-compatible adapter over node:sqlite (applies all migrations/*.sql)
 │       ├── api.test.ts           # Hono routes against real SQLite schema
-│       └── ingest.test.ts        # Claim expiry / item reopening
 ```
 
 ### Worker notes
@@ -155,7 +154,7 @@ src/shared/
 ├── tsconfig.json
 ├── src/
 │   ├── index.ts                  # Public exports (schemas, types, constants)
-│   ├── domain.ts                 # Core domain types (Repo, Item, Advisory, Claim, Health, etc.)
+│   ├── domain.ts                 # Core domain types (Repo, Item, Advisory, Lead, Health, etc.)
 │   ├── feed.ts                   # FeedFilter schema + parseFeedFilters / cursor encoding
 │   ├── feed.test.ts              # Filter parsing, URL round-trips, invalid fallback
 │   ├── health.ts                 # Health computation + state thresholds
@@ -176,7 +175,7 @@ src/shared/
 
 ```text
 migrations/
-├── 001_initial.sql               # Core tables: users, sessions, repos, items, advisories, claims, presets, watchlists, notifications, ingest_state, settings
+├── 001_initial.sql               # Core tables: users, sessions, repos, items, advisories, saved bookmarks, presets, watchlists, notifications, ingest_state, settings
 └── 002_feed.sql                  # Feed-specific: indexes, views, cursor helpers, advisory linking
 ```
 
