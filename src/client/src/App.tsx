@@ -41,7 +41,6 @@ export default function App({ router = defaultRouter }: { router?: AppRouter }) 
               'presets',
               'watchlists',
               'leads',
-              'claims',
               'notifications',
               'settings',
             ]

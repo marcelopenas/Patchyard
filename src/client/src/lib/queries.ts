@@ -51,10 +51,6 @@ export function useLeads(enabled = true) {
   return useQuery({ queryKey: ['leads'], queryFn: api.leads, enabled })
 }
 
-export function useClaims(enabled = true) {
-  return useQuery({ queryKey: ['claims'], queryFn: api.claims, enabled })
-}
-
 export function useNotifications(enabled = true) {
   return useQuery({
     queryKey: ['notifications'],

@@ -4,7 +4,6 @@ import { ExternalLink, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { api, loginUrl } from '../api'
 import {
-  claimTemplate,
   formatAge,
   formatDate,
   formatNumber,
@@ -21,25 +20,12 @@ interface Props {
   item: FeedItem
   user: SessionUser | null
   onClose: () => void
-  onClaim: () => void
   onSave: () => void
-  claimPending: boolean
-  claimError: string | null
   savePending: boolean
   saveError: string | null
 }
 
-export function ItemDrawer({
-  item,
-  user,
-  onClose,
-  onClaim,
-  onSave,
-  claimPending,
-  claimError,
-  savePending,
-  saveError,
-}: Props) {
+export function ItemDrawer({ item, user, onClose, onSave, savePending, saveError }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const queryClient = useQueryClient()
   const watchlists = useWatchlists(Boolean(user))
@@ -47,8 +33,6 @@ export function ItemDrawer({
   const [watchlistId, setWatchlistId] = useState('')
   const [presetId, setPresetId] = useState('')
   const [watchlistStatus, setWatchlistStatus] = useState<string | null>(null)
-  const [checked, setChecked] = useState([false, false, false])
-  const [copied, setCopied] = useState(false)
   const addToWatchlist = useMutation({
     mutationFn: () => api.addWatchlistItem(watchlistId, item.repo.id, presetId),
     onSuccess: () => {
@@ -67,25 +51,12 @@ export function ItemDrawer({
   const declaration = item.repo.declared
   const securityPolicy = declaration?.security_policy ?? 'SECURITY.md'
   const engagement = item.repo.engagement
-  const template = claimTemplate(item.title, item.repo.fullName)
-  const allChecked = checked.every(Boolean)
-  const claimable = user && item.state === 'open'
-
-  async function copyTemplate() {
-    try {
-      await navigator.clipboard.writeText(template)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      setCopied(false)
-    }
-  }
 
   return (
     <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
       <SheetContent side="right" showCloseButton={false} className="drawer">
         <SheetDescription className="sr-only">
-          Security item details and claim checklist.
+          Security item details and bookmark action.
         </SheetDescription>
         <div className="drawer-header">
           <div>
@@ -220,72 +191,23 @@ export function ItemDrawer({
           </section>
 
           <section className="drawer-section">
-            <h3>Claim checklist</h3>
-            <ul className="checklist">
-              <li>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checked[0]}
-                    onChange={(event) =>
-                      setChecked((current) => [event.target.checked, current[1], current[2]])
-                    }
-                  />
-                  I read the engagement rule and linked SECURITY.md / CONTRIBUTING.md.
-                </label>
-              </li>
-              <li>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checked[1]}
-                    onChange={(event) =>
-                      setChecked((current) => [current[0], event.target.checked, current[2]])
-                    }
-                  />
-                  I will not include vulnerability details in public comments or PRs.
-                </label>
-              </li>
-              <li>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={checked[2]}
-                    onChange={(event) =>
-                      setChecked((current) => [current[0], current[1], event.target.checked])
-                    }
-                  />
-                  I understand claims expire after 14 days without a linked PR.
-                </label>
-              </li>
-            </ul>
-            <pre className="claim-template">{template}</pre>
+            <h3>Save for later</h3>
+            <p className="muted">
+              Bookmark this item if you want to work on it. Saving is private and does not claim the
+              issue; multiple people can save the same item, and assignment and progress stay in
+              Git.
+            </p>
             <div className="action-row">
-              <Button variant="outline" onClick={copyTemplate}>
-                {copied ? 'Copied' : 'Copy template'}
-              </Button>
               {user ? (
-                <Button
-                  onClick={onClaim}
-                  disabled={!claimable || !allChecked || claimPending}
-                  title={!claimable ? 'Only open items can be claimed' : undefined}
-                >
-                  {claimPending
-                    ? 'Claiming…'
-                    : item.state === 'open'
-                      ? 'Claim'
-                      : `Item is ${item.state}`}
+                <Button onClick={onSave} disabled={savePending}>
+                  {savePending ? 'Saving…' : 'Save bookmark'}
                 </Button>
               ) : (
                 <Button asChild>
-                  <a href={loginUrl()}>Sign in to claim</a>
+                  <a href={loginUrl()}>Sign in to save</a>
                 </Button>
               )}
-              <Button variant="outline" onClick={onSave} disabled={!user || savePending}>
-                {savePending ? 'Saving…' : 'Save lead'}
-              </Button>
             </div>
-            {claimError ? <p className="form-error">{claimError}</p> : null}
             {saveError ? <p className="form-error">{saveError}</p> : null}
           </section>
 

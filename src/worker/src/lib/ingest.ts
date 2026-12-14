@@ -273,30 +273,7 @@ async function refreshAdvisories(
   return { cursor: page.endCursor }
 }
 
-export async function expireClaims(db: D1Database): Promise<void> {
-  const now = new Date().toISOString()
-  await db
-    .prepare(
-      "UPDATE claims SET status = 'expired', updated_at = ? WHERE status IN ('interested', 'pr-opened') AND datetime(expires_at) < datetime('now')"
-    )
-    .bind(now)
-    .run()
-  await db
-    .prepare(
-      `UPDATE items SET state = 'open', updated_at = ?
-       WHERE state = 'claimed'
-         AND NOT EXISTS (
-           SELECT 1 FROM claims c
-           WHERE c.item_id = items.id AND c.status IN ('interested', 'pr-opened', 'merged')
-         )`
-    )
-    .bind(now)
-    .run()
-}
-
 async function matchNotifications(db: D1Database): Promise<void> {
-  await expireClaims(db)
-
   const watchlists = await db
     .prepare(
       `SELECT w.id, w.user_id FROM watchlists w

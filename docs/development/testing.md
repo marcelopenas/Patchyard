@@ -20,12 +20,11 @@ How Patchyard is tested today, and the plan for the remaining layers (a `workerd
 | `shared` | `src/shared/src/security-help.test.ts` | Valibot schema for the maintainer `.github/security-help.yml` (spec §5.5): minimal/full valid files, defaults, engagement enum, kebab-case needs, level bounds, issue number validation, login regex |
 | `shared` | `src/shared/src/feed.test.ts` | Feed filter parsing, URL round-trips, invalid input fallback and cursor encoding/decoding |
 | `shared` | `src/shared/src/health.test.ts` | Health thresholds, median response, bus factor, external PR merge rate and state derivation |
-| `worker` | `src/worker/test/api.test.ts` | Hono routes against a real SQLite schema: feed filters, sorts, cursor pagination, repository/advisory lookups, Better Auth email/password sign-up/sign-in/sign-out, CSRF header, KV rate-limit headers and response caching, presets, claim caps and item state rules, public profile privacy and maintainer declarations |
+| `worker` | `src/worker/test/api.test.ts` | Hono routes against a real SQLite schema: feed filters, sorts, cursor pagination, repository/advisory lookups, Better Auth email/password sign-up/sign-in/sign-out, CSRF header, KV rate-limit headers and response caching, presets, bookmark save/remove and item state, public profile privacy and maintainer declarations |
 | `worker` | `src/worker/src/lib/health.test.ts` | Repository health computation from GitHub metadata |
 | `worker` | `src/worker/src/lib/github.test.ts` | GraphQL mapping for repositories, issues and advisories; token requirement; KV budget short-circuit |
 | `worker` | `src/worker/src/lib/rate-limit.test.ts` | KV fixed-window limits, per-identity isolation and fail-open behaviour |
-| `worker` | `src/worker/test/ingest.test.ts` | Claim expiry and item reopening without another active claim |
-| `client` | `src/client/src/App.test.tsx` | Testing Library + jsdom: landing page at `/`, feed at `/feed`, keyboard help dialog, URL filter round-trip, keyboard claim, item drawer and claim checklist |
+| `client` | `src/client/src/App.test.tsx` | Testing Library + jsdom: landing page at `/`, feed at `/feed`, keyboard help dialog, URL filter round-trip, keyboard save, item drawer and bookmark action |
 
 The Worker suite runs against `src/worker/test/d1.ts`, a D1-compatible adapter over Node's built-in `node:sqlite` that applies every file in `migrations/` in order. It is a real schema and real SQL — not hand-mocked query results — without requiring a `workerd` runtime in unit tests.
 
@@ -44,7 +43,7 @@ Everything in this section is **planned, not implemented**, except where noted. 
 
 ### Integration tests (Worker + D1)
 
-- **Today**: `src/worker/test/d1.ts` implements the D1 binding over `node:sqlite` and applies `migrations/*.sql` in order, so API tests exercise the real schema. This covers feed queries, claim transitions, sessions and maintainer declarations.
+- **Today**: `src/worker/test/d1.ts` implements the D1 binding over `node:sqlite` and applies `migrations/*.sql` in order, so API tests exercise the real schema. This covers feed queries, bookmark saves, sessions and maintainer declarations.
 - **Next**: move the same suite to `@cloudflare/vitest-pool-workers` (or Miniflare) so the Worker runs inside `workerd` with in-memory D1, KV and cache bindings. Keep the SQL fixtures; change only the binding factory.
 - **Targets still missing**: cron/ingestion handlers end to end and full GraphQL ingestion runs (unit coverage exists for the client and budget guard).
 - **CI**: a new `integration` job (or a `vitest --project integration` flag) running alongside `test` once the `workerd` pool lands.
@@ -66,8 +65,8 @@ Everything in this section is **planned, not implemented**, except where noted. 
 
 - **Tooling**: `@playwright/test` (Chromium first; Firefox/WebKit added after the suite stabilizes).
 - **Harness**: `playwright.config.ts` with `webServer` starting `bun run dev` — or `vite preview` against the production client build — so CI and local runs use the same path.
-- **Coverage targets**: feed renders from a seeded API, filter state round-trips through the URL (query params are the app's source of truth), keyboard shortcuts (`?` help, `j`/`k` navigation, `c` open claim), claim drawer open/close, focus trapping.
-- **Accessibility**: `@axe-core/playwright` assertions on the feed and claim drawer; the interface is keyboard-first by design, so a11y regressions are product bugs.
+- **Coverage targets**: feed renders from a seeded API, filter state round-trips through the URL (query params are the app's source of truth), keyboard shortcuts (`?` help, `j`/`k` navigation, `s` save bookmark), item drawer open/close, focus trapping.
+- **Accessibility**: `@axe-core/playwright` assertions on the feed and item drawer; the interface is keyboard-first by design, so a11y regressions are product bugs.
 - **CI**: separate `e2e` job, `playwright install --with-deps chromium`, artifacts (trace, screenshots) uploaded on failure. Runs after `build`; not yet a required check.
 
 ### Contract tests (client ↔ worker)

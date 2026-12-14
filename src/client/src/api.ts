@@ -1,6 +1,5 @@
 import type {
   AdvisoryResponse,
-  Claim,
   FeedFilters,
   FeedResponse,
   Lead,
@@ -93,23 +92,12 @@ export const api = {
   removeWatchlistItem: (id: string, itemId: string) =>
     request<{ ok: true }>(`/watchlists/${id}/items/${itemId}`, { method: 'DELETE' }),
   leads: () => request<{ leads: Lead[] }>('/leads'),
-  saveLead: (repoId: string, itemId: string, status: Lead['status'] = 'saved') =>
+  saveLead: (repoId: string, itemId: string) =>
     request<{ ok: true }>('/leads', {
-      method: 'POST',
-      body: JSON.stringify({ repoId, itemId, status }),
-    }),
-  updateLead: (id: string, body: { status?: Lead['status']; prUrl?: string | null }) =>
-    request<{ ok: true }>(`/leads/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
-  deleteLead: (id: string) => request<{ ok: true }>(`/leads/${id}`, { method: 'DELETE' }),
-  claims: () => request<{ claims: Claim[] }>('/claims'),
-  claim: (repoId: string, itemId: string) =>
-    request<{ ok: true; expiresAt: string }>('/claims', {
       method: 'POST',
       body: JSON.stringify({ repoId, itemId }),
     }),
-  updateClaim: (id: string, body: { status?: Claim['status']; prUrl?: string | null }) =>
-    request<{ ok: true }>(`/claims/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
-  deleteClaim: (id: string) => request<{ ok: true }>(`/claims/${id}`, { method: 'DELETE' }),
+  deleteLead: (id: string) => request<{ ok: true }>(`/leads/${id}`, { method: 'DELETE' }),
   notifications: () => request<{ notifications: Notification[]; unread: number }>('/notifications'),
   markNotificationsRead: (ids: string[] = [], all = false) =>
     request<{ ok: true }>('/notifications/read', {

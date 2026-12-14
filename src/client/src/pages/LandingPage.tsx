@@ -24,7 +24,7 @@ const PRINCIPLES = [
   {
     icon: Activity,
     title: 'Repo health, up front',
-    body: 'First-response time, bus factor and merge rate are computed from GitHub metadata and shown before you claim anything, so dormant repos are easy to skip.',
+    body: 'First-response time, bus factor and merge rate are computed from GitHub metadata and shown before you save anything, so dormant repos are easy to skip.',
   },
   {
     icon: Layers,
@@ -41,8 +41,8 @@ const STEPS = [
   },
   {
     icon: PenSquare,
-    title: 'Claim the work',
-    body: 'Save a lead, or open a claim from the item drawer. The claim checklist covers the first steps.',
+    title: 'Save it for later',
+    body: 'Bookmark the item and work on it when you are ready. Patchyard does not assign issues or track progress; that stays in Git.',
   },
   {
     icon: GitPullRequest,

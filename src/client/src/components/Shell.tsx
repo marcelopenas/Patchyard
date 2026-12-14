@@ -12,7 +12,7 @@ import { NotificationsPanel } from './NotificationsPanel'
 const NAV = [
   { to: '/feed', label: 'Feed', icon: Bug },
   { to: '/advisories', label: 'Advisories', icon: ShieldCheck },
-  { to: '/leads', label: 'Leads', icon: ListChecks },
+  { to: '/leads', label: 'Saved', icon: ListChecks },
   { to: '/watchlists', label: 'Watchlists', icon: BookOpen },
 ] as const
 

@@ -50,18 +50,15 @@ The `name` field on sign-up is Patchyard's public `login`; the `users` table kee
 | POST | `/api/watchlists/:id/items` | Add an item to a watchlist |
 | DELETE | `/api/watchlists/:id/items/:itemId` | Remove an item from a watchlist |
 
-## Leads & claims
+## Saved bookmarks
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/leads` | List saved leads |
-| POST | `/api/leads` | Create a lead |
-| PATCH | `/api/leads/:id` | Update a lead |
-| DELETE | `/api/leads/:id` | Delete a lead |
-| GET | `/api/claims` | List my claims |
-| POST | `/api/claims` | Claim an item (up to five active claims; a claim checklist opens in the SPA) |
-| PATCH | `/api/claims/:id` | Update claim status / PR URL |
-| DELETE | `/api/claims/:id` | Cancel a claim |
+| GET | `/api/leads` | List saved bookmarks |
+| POST | `/api/leads` | Save an item as a bookmark (idempotent) |
+| DELETE | `/api/leads/:id` | Remove a bookmark |
+
+Bookmarks are private. Saving does not claim, assign or lock an item, and multiple users can save the same item. Assignment, pull requests and progress are tracked in Git, not in Patchyard.
 
 ## Notifications & settings
 

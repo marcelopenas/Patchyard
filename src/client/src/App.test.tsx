@@ -111,7 +111,6 @@ describe('App', () => {
 
   it('renders the shell and the feed', async () => {
     renderApp()
-    expect(await screen.findByRole('heading', { name: 'Security work' })).toBeTruthy()
     expect(await screen.findByText('OAuth token leak')).toBeTruthy()
     expect(screen.getByText('acme/auth')).toBeTruthy()
   })
@@ -177,15 +176,15 @@ describe('App', () => {
     )
   })
 
-  it('claims the selected item with the c shortcut', async () => {
+  it('saves the selected item with the s shortcut', async () => {
     renderApp()
     await screen.findByText('OAuth token leak')
     fireEvent.keyDown(window, { key: 'j' })
-    fireEvent.keyDown(window, { key: 'c' })
+    fireEvent.keyDown(window, { key: 's' })
     await waitFor(() =>
       expect(
         (fetch as unknown as { mock: { calls: Array<[string, RequestInit?]> } }).mock.calls.some(
-          ([url, init]) => String(url).endsWith('/api/claims') && init?.method === 'POST'
+          ([url, init]) => String(url).endsWith('/api/leads') && init?.method === 'POST'
         )
       ).toBe(true)
     )
@@ -195,6 +194,7 @@ describe('App', () => {
     renderApp()
     fireEvent.click(await screen.findByText('OAuth token leak'))
     expect(await screen.findByRole('dialog', { name: 'OAuth token leak' })).toBeTruthy()
-    expect(screen.getByText('Claim checklist')).toBeTruthy()
+    expect(screen.getByText('Save for later')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Sign in to save' })).toBeTruthy()
   })
 })

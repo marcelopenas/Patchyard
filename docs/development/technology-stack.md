@@ -26,7 +26,7 @@ Patchyard is a single Bun workspaces monorepo: a Vite/React SPA (`src/client`), 
 | Workspace | Package | Purpose |
 |-----------|---------|---------|
 | `@patchyard/client` | `src/client/` | React SPA — landing page, feed, filters, drawers, dialogs, settings |
-| `@patchyard/worker` | `src/worker/` | Hono API + cron — ingestion, auth, repos, claims, notifications, settings |
+| `@patchyard/worker` | `src/worker/` | Hono API + cron — ingestion, auth, repos, saved bookmarks, notifications, settings |
 | `@patchyard/shared` | `src/shared/` | Valibot schemas, domain types, constants shared by client and Worker |
 
 ## Key dependencies

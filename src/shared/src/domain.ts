@@ -8,14 +8,11 @@ export const ITEM_KINDS = [
 
 export const PROVENANCES = ['declared', 'detected'] as const
 
-export const ITEM_STATES = ['open', 'closed', 'claimed', 'merged', 'dropped'] as const
+export const ITEM_STATES = ['open', 'closed'] as const
 
 export const HEALTH_STATES = ['active', 'slow', 'dormant'] as const
 
 export const ENGAGEMENT_MODES = ['public-pr', 'private-advisory'] as const
-
-/** Maximum number of open claims a single account can hold at once. */
-export const MAX_ACTIVE_CLAIMS = 5
 
 export type ItemKind = (typeof ITEM_KINDS)[number]
 export type Provenance = (typeof PROVENANCES)[number]
@@ -161,21 +158,7 @@ export interface Lead {
   id: string
   repo: RepoSummary
   item: FeedItem
-  status: 'saved' | 'interested' | 'pr-opened' | 'merged' | 'dropped'
-  prUrl: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-export interface Claim {
-  id: string
-  repo: RepoSummary
-  item: FeedItem
-  status: 'interested' | 'pr-opened' | 'merged' | 'dropped' | 'expired'
-  prUrl: string | null
-  expiresAt: string
-  createdAt: string
-  updatedAt: string
+  savedAt: string
 }
 
 export interface Notification {

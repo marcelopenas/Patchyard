@@ -1,20 +1,16 @@
-import type { Claim, Lead, Notification, Preset, PublicProfile, Watchlist } from '@patchyard/shared'
+import type { Lead, Notification, Preset, PublicProfile, Watchlist } from '@patchyard/shared'
 import {
   decodeFeedCursor,
   encodeFeedCursor,
   feedFiltersFromRecord,
   feedFiltersToSearchParams,
-  MAX_ACTIVE_CLAIMS,
   parseFeedFilters,
 } from '@patchyard/shared'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from './app-env'
 import {
-  ClaimInputSchema,
-  ClaimUpdateSchema,
   LeadInputSchema,
-  LeadUpdateSchema,
   NotificationReadSchema,
   PresetInputSchema,
   PushSubscriptionSchema,
@@ -274,11 +270,13 @@ api.on(['GET', 'POST'], '/auth/*', (c) => createAuth(c.env).handler(c.req.raw))
 api.get('/me/export', async (c) => {
   const db = requireDb(c)
   const user = requireUser(c)
-  const [presets, watchlists, leads, claims, notifications] = await Promise.all([
+  const [presets, watchlists, leads, notifications] = await Promise.all([
     db.prepare('SELECT * FROM presets WHERE user_id = ?').bind(user.id).all(),
     db.prepare('SELECT * FROM watchlists WHERE user_id = ?').bind(user.id).all(),
-    db.prepare('SELECT * FROM leads WHERE user_id = ?').bind(user.id).all(),
-    db.prepare('SELECT * FROM claims WHERE user_id = ?').bind(user.id).all(),
+    db
+      .prepare('SELECT id, repo_id, security_item_id, created_at FROM leads WHERE user_id = ?')
+      .bind(user.id)
+      .all(),
     db.prepare('SELECT * FROM notifications WHERE user_id = ?').bind(user.id).all(),
   ])
   return c.json({
@@ -286,7 +284,6 @@ api.get('/me/export', async (c) => {
     presets: presets.results,
     watchlists: watchlists.results,
     leads: leads.results,
-    claims: claims.results,
     notifications: notifications.results,
   })
 })
@@ -475,13 +472,11 @@ api.get('/leads', async (c) => {
   const user = requireUser(c)
   const rows = await db
     .prepare(
-      `SELECT l.id AS lead_id, l.status AS lead_status, l.pr_url AS lead_pr_url,
-              l.created_at AS lead_created_at, l.updated_at AS lead_updated_at,
-              ${FEED_COLUMNS}
+      `SELECT l.id AS lead_id, l.created_at AS lead_saved_at, ${FEED_COLUMNS}
        FROM leads l
        JOIN items i ON i.id = l.security_item_id
        JOIN repos r ON r.id = i.repo_id
-       WHERE l.user_id = ? ORDER BY l.updated_at DESC LIMIT 100`
+       WHERE l.user_id = ? ORDER BY l.created_at DESC LIMIT 100`
     )
     .bind(user.id)
     .all<LeadRow>()
@@ -497,40 +492,16 @@ api.post('/leads', async (c) => {
     .bind(input.itemId, input.repoId)
     .first<{ id: string; repo_id: string }>()
   if (!item) throw new HTTPException(404, { message: 'Item not found' })
-  const id = crypto.randomUUID()
   const now = new Date().toISOString()
   await db
     .prepare(
-      `INSERT INTO leads (id, user_id, repo_id, security_item_id, status, pr_url, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(user_id, security_item_id) DO UPDATE SET
-         status = excluded.status, pr_url = COALESCE(excluded.pr_url, leads.pr_url),
-         updated_at = excluded.updated_at`
+      `INSERT INTO leads (id, user_id, repo_id, security_item_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, security_item_id) DO NOTHING`
     )
-    .bind(id, user.id, input.repoId, input.itemId, input.status, input.prUrl, now, now)
+    .bind(crypto.randomUUID(), user.id, input.repoId, input.itemId, now, now)
     .run()
   return c.json({ ok: true }, 201)
-})
-
-api.patch('/leads/:id', async (c) => {
-  const db = requireDb(c)
-  const user = requireUser(c)
-  const input = await readJson(c, LeadUpdateSchema)
-  const row = await db
-    .prepare('SELECT * FROM leads WHERE id = ? AND user_id = ?')
-    .bind(c.req.param('id'), user.id)
-    .first<{ id: string; status: string; pr_url: string | null }>()
-  if (!row) throw new HTTPException(404, { message: 'Lead not found' })
-  await db
-    .prepare('UPDATE leads SET status = ?, pr_url = ?, updated_at = ? WHERE id = ?')
-    .bind(
-      input.status ?? row.status,
-      input.prUrl === undefined ? row.pr_url : input.prUrl,
-      new Date().toISOString(),
-      row.id
-    )
-    .run()
-  return c.json({ ok: true })
 })
 
 api.delete('/leads/:id', async (c) => {
@@ -540,115 +511,6 @@ api.delete('/leads/:id', async (c) => {
     .prepare('DELETE FROM leads WHERE id = ? AND user_id = ?')
     .bind(c.req.param('id'), user.id)
     .run()
-  return c.json({ ok: true })
-})
-
-api.get('/claims', async (c) => {
-  const db = requireDb(c)
-  const user = requireUser(c)
-  const rows = await db
-    .prepare(
-      `SELECT c.id AS claim_id, c.status AS claim_status, c.pr_url AS claim_pr_url,
-              c.expires_at AS claim_expires_at, c.created_at AS claim_created_at,
-              c.updated_at AS claim_updated_at,
-              ${FEED_COLUMNS}
-       FROM claims c
-       JOIN items i ON i.id = c.item_id
-       JOIN repos r ON r.id = i.repo_id
-       WHERE c.user_id = ? ORDER BY c.updated_at DESC LIMIT 100`
-    )
-    .bind(user.id)
-    .all<ClaimRow>()
-  return c.json({ claims: rows.results.map(mapClaim) })
-})
-
-api.post('/claims', async (c) => {
-  const db = requireDb(c)
-  const user = requireUser(c)
-  const input = await readJson(c, ClaimInputSchema)
-  const row = await db
-    .prepare(`SELECT id, repo_id, state FROM items WHERE id = ? AND repo_id = ?`)
-    .bind(input.itemId, input.repoId)
-    .first<{ id: string; repo_id: string; state: string }>()
-  if (!row) throw new HTTPException(404, { message: 'Item not found' })
-  if (row.state !== 'open') throw new HTTPException(409, { message: 'Item is not open' })
-
-  const existing = await db
-    .prepare(
-      `SELECT id FROM claims WHERE user_id = ? AND item_id = ? AND status IN ('interested', 'pr-opened')`
-    )
-    .bind(user.id, input.itemId)
-    .first<{ id: string }>()
-  if (!existing) {
-    const active = await db
-      .prepare(
-        `SELECT COUNT(*) AS count FROM claims
-         WHERE user_id = ? AND status IN ('interested', 'pr-opened') AND datetime(expires_at) > datetime('now')`
-      )
-      .bind(user.id)
-      .first<{ count: number }>()
-    if ((active?.count ?? 0) >= MAX_ACTIVE_CLAIMS) {
-      throw new HTTPException(409, {
-        message: `You can hold at most ${MAX_ACTIVE_CLAIMS} active claims`,
-      })
-    }
-  }
-
-  const now = new Date().toISOString()
-  const expiresAt = new Date(Date.now() + 14 * 86_400_000).toISOString()
-  await db
-    .prepare(
-      `INSERT INTO claims (id, user_id, repo_id, item_id, status, expires_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'interested', ?, ?, ?)
-       ON CONFLICT(user_id, item_id) DO UPDATE SET
-         status = 'interested', expires_at = excluded.expires_at, updated_at = excluded.updated_at`
-    )
-    .bind(crypto.randomUUID(), user.id, input.repoId, input.itemId, expiresAt, now, now)
-    .run()
-  await db
-    .prepare("UPDATE items SET state = 'claimed', updated_at = ? WHERE id = ?")
-    .bind(now, input.itemId)
-    .run()
-  return c.json({ ok: true, expiresAt }, 201)
-})
-
-api.patch('/claims/:id', async (c) => {
-  const db = requireDb(c)
-  const user = requireUser(c)
-  const input = await readJson(c, ClaimUpdateSchema)
-  const row = await db
-    .prepare("SELECT * FROM claims WHERE id = ? AND user_id = ? AND status != 'expired'")
-    .bind(c.req.param('id'), user.id)
-    .first<{ id: string; status: string; pr_url: string | null; item_id: string }>()
-  if (!row) throw new HTTPException(404, { message: 'Claim not found' })
-  const status = input.status ?? row.status
-  await db
-    .prepare('UPDATE claims SET status = ?, pr_url = ?, updated_at = ? WHERE id = ?')
-    .bind(
-      status,
-      input.prUrl === undefined ? row.pr_url : input.prUrl,
-      new Date().toISOString(),
-      row.id
-    )
-    .run()
-  if (status === 'dropped') {
-    await db.prepare("UPDATE items SET state = 'open' WHERE id = ?").bind(row.item_id).run()
-  } else if (status === 'merged') {
-    await db.prepare("UPDATE items SET state = 'merged' WHERE id = ?").bind(row.item_id).run()
-  }
-  return c.json({ ok: true })
-})
-
-api.delete('/claims/:id', async (c) => {
-  const db = requireDb(c)
-  const user = requireUser(c)
-  const row = await db
-    .prepare('SELECT item_id FROM claims WHERE id = ? AND user_id = ?')
-    .bind(c.req.param('id'), user.id)
-    .first<{ item_id: string }>()
-  if (!row) throw new HTTPException(404, { message: 'Claim not found' })
-  await db.prepare('DELETE FROM claims WHERE id = ?').bind(c.req.param('id')).run()
-  await db.prepare("UPDATE items SET state = 'open' WHERE id = ?").bind(row.item_id).run()
   return c.json({ ok: true })
 })
 
@@ -810,19 +672,7 @@ interface WatchlistRow {
 
 interface LeadRow extends FeedRow {
   lead_id: string
-  lead_status: string
-  lead_pr_url: string | null
-  lead_created_at: string
-  lead_updated_at: string
-}
-
-interface ClaimRow extends FeedRow {
-  claim_id: string
-  claim_status: string
-  claim_pr_url: string | null
-  claim_expires_at: string
-  claim_created_at: string
-  claim_updated_at: string
+  lead_saved_at: string
 }
 
 interface NotificationRow {
@@ -880,23 +730,7 @@ function mapLead(row: LeadRow): Lead {
     id: row.lead_id,
     repo: repoJson(row),
     item: rowToFeedItem(row, rowToHealth(row)),
-    status: row.lead_status as Lead['status'],
-    prUrl: row.lead_pr_url,
-    createdAt: row.lead_created_at,
-    updatedAt: row.lead_updated_at,
-  }
-}
-
-function mapClaim(row: ClaimRow): Claim {
-  return {
-    id: row.claim_id,
-    repo: repoJson(row),
-    item: rowToFeedItem(row, rowToHealth(row)),
-    status: row.claim_status as Claim['status'],
-    prUrl: row.claim_pr_url,
-    expiresAt: row.claim_expires_at,
-    createdAt: row.claim_created_at,
-    updatedAt: row.claim_updated_at,
+    savedAt: row.lead_saved_at,
   }
 }
 
