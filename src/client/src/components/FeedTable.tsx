@@ -156,7 +156,7 @@ export function FeedTable({
                 <td className="cell-num" title={`${item.complexity} of 5`}>
                   {item.complexity}/5
                 </td>
-                <td>{item.repo.license ?? 'No license'}</td>
+                <td className="cell-nowrap">{item.repo.license ?? 'No license'}</td>
                 <td>
                   <span
                     className={`health health-${item.repo.healthState}`}
