@@ -63,7 +63,7 @@ export function WatchlistsPage() {
         <div>
           <h1>Presets and watchlists</h1>
           <p className="page-subtitle">
-            Presets are versioned filter sets. Watchlists combine repositories and presets with a
+            Presets are versioned filter sets; watchlists pair repositories and presets with a
             notification mode.
           </p>
         </div>
