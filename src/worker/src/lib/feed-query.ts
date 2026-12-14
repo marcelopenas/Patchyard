@@ -1,4 +1,4 @@
-import type { FeedFilters } from '@patchyard/shared'
+import { COMMON_LICENSES, type FeedFilters } from '@patchyard/shared'
 import { healthStateToCondition } from './rows'
 
 export interface FeedQueryParts {
@@ -76,9 +76,31 @@ export function buildFeedQuery(filters: FeedFilters): FeedQueryParts {
     clauses.push(`(${healthStateToCondition(filters.health)})`)
   }
 
-  if (filters.minTier > 0) {
-    clauses.push('i.tier >= ?')
-    params.push(filters.minTier)
+  if (filters.minComplexity > 0) {
+    clauses.push('i.complexity >= ?')
+    params.push(filters.minComplexity)
+  }
+
+  if (filters.popularityMin > 0) {
+    clauses.push('COALESCE(r.popularity, 0) >= ?')
+    params.push(filters.popularityMin)
+  }
+
+  if (filters.popularityMax !== null) {
+    clauses.push('COALESCE(r.popularity, 0) <= ?')
+    params.push(filters.popularityMax)
+  }
+
+  if (filters.license === 'none') {
+    clauses.push("(r.license IS NULL OR r.license = '')")
+  } else if (filters.license === 'other') {
+    clauses.push(
+      `r.license IS NOT NULL AND r.license != '' AND r.license NOT IN (${COMMON_LICENSES.map(() => '?').join(', ')})`
+    )
+    params.push(...COMMON_LICENSES)
+  } else if (filters.license !== 'all') {
+    clauses.push('r.license = ? COLLATE NOCASE')
+    params.push(filters.license)
   }
 
   let order: string
@@ -88,6 +110,9 @@ export function buildFeedQuery(filters: FeedFilters): FeedQueryParts {
       break
     case 'stars':
       order = 'COALESCE(r.stars, 0) DESC, i.first_seen_at DESC, i.id DESC'
+      break
+    case 'popularity':
+      order = 'COALESCE(r.popularity, 0) DESC, i.first_seen_at DESC, i.id DESC'
       break
     case 'activity':
       order = 'r.pushed_at DESC, i.first_seen_at DESC, i.id DESC'
@@ -112,7 +137,7 @@ export const FEED_COLUMNS = `
     i.provenance,
     i.first_seen_at,
     i.state,
-    i.tier,
+    i.complexity,
     i.labels,
     i.ghsa_id,
     i.cve_id,
@@ -136,7 +161,12 @@ export const FEED_COLUMNS = `
     r.archived,
     r.external_prs,
     r.engagement,
-    r.min_contributor_tier,
+    r.forks,
+    r.watchers,
+    r.contributors,
+    r.size_kb,
+    r.license,
+    r.popularity,
     r.health_json,
     r.declared_json,
     r.pushed_at,

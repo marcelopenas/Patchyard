@@ -10,7 +10,7 @@ import {
   provenanceLabel,
 } from '../lib/format'
 
-const COLUMNS = 6
+const COLUMNS = 9
 const ROW_HEIGHT = 64
 const INITIAL_ROWS = 20
 
@@ -78,11 +78,18 @@ export function FeedTable({
           <tr>
             <th scope="col">Item</th>
             <th scope="col">Language</th>
+            <th scope="col" className="cell-num">
+              Stars
+            </th>
+            <th scope="col" className="cell-num">
+              Popularity
+            </th>
+            <th scope="col" className="cell-num">
+              Complexity
+            </th>
+            <th scope="col">License</th>
             <th scope="col">Health</th>
             <th scope="col">Source</th>
-            <th scope="col" className="cell-num">
-              Level
-            </th>
             <th scope="col" className="cell-num">
               Freshness
             </th>
@@ -137,6 +144,19 @@ export function FeedTable({
                   </div>
                 </td>
                 <td>{item.repo.language ?? '—'}</td>
+                <td className="cell-num" title={`${item.repo.stars.toLocaleString()} stars`}>
+                  {formatNumber(item.repo.stars)}
+                </td>
+                <td
+                  className="cell-num"
+                  title="Aggregated from contributors, stars, forks and watchers"
+                >
+                  {item.repo.popularity}
+                </td>
+                <td className="cell-num" title={`${item.complexity} of 5`}>
+                  {item.complexity}/5
+                </td>
+                <td>{item.repo.license ?? 'No license'}</td>
                 <td>
                   <span
                     className={`health health-${item.repo.healthState}`}
@@ -149,9 +169,7 @@ export function FeedTable({
                   <span className={`provenance provenance-${item.provenance}`}>
                     {provenanceLabel(item.provenance)}
                   </span>
-                  <div className="cell-sub">{formatNumber(item.repo.stars)} stars</div>
                 </td>
-                <td className="cell-num">L{item.tier}</td>
                 <td className="cell-num" title={item.firstSeen}>
                   {formatAge(item.firstSeen)}
                 </td>

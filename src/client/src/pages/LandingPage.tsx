@@ -37,7 +37,7 @@ const STEPS = [
   {
     icon: Search,
     title: 'Find a project',
-    body: 'Filter the feed by language, level, health state and engagement mode. Filters live in the URL, so you can share a search.',
+    body: 'Filter the feed by language, complexity, license, health state and engagement mode. Filters live in the URL, so you can share a search.',
   },
   {
     icon: PenSquare,

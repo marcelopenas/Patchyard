@@ -1,5 +1,11 @@
-import { busFactor, externalPrMergeRate, median, type RepoHealth } from '@patchyard/shared'
-import type { GraphQLHealth } from './github'
+import {
+  busFactor,
+  computePopularity,
+  externalPrMergeRate,
+  median,
+  type RepoHealth,
+} from '@patchyard/shared'
+import { type GraphQLHealth, normalizeLicense } from './github'
 
 function daysBetween(start: string, end: string): number {
   return Math.max(0, (new Date(end).getTime() - new Date(start).getTime()) / 86_400_000)
@@ -9,10 +15,22 @@ export function computeHealth(
   data: GraphQLHealth,
   owner: string,
   openSecurityItems: number,
+  contributors = 0,
   now: Date = new Date()
 ): {
   health: RepoHealth
-  repo: { stars: number; language: string | null; pushedAt: string | null; archived: boolean }
+  repo: {
+    stars: number
+    language: string | null
+    pushedAt: string | null
+    archived: boolean
+    forks: number
+    watchers: number
+    sizeKb: number
+    license: string | null
+    contributors: number
+    popularity: number
+  }
 } {
   const repository = data.repository
   if (!repository) {
@@ -37,12 +55,23 @@ export function computeHealth(
     if (login) commitCounts.set(login, (commitCounts.get(login) ?? 0) + 1)
   }
 
+  const stars = repository.stargazerCount
+  const forks = repository.forkCount
+  const watchers = repository.watchers.totalCount
+  const sizeKb = repository.diskUsage ?? 0
+
   return {
     repo: {
-      stars: repository.stargazerCount,
+      stars,
       language: repository.primaryLanguage?.name ?? null,
       pushedAt: repository.pushedAt,
       archived: repository.isArchived,
+      forks,
+      watchers,
+      sizeKb,
+      license: normalizeLicense(repository.licenseInfo),
+      contributors,
+      popularity: computePopularity({ stars, forks, watchers, contributors }),
     },
     health: {
       medianResponseDays: median(responseDays),

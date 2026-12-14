@@ -1,8 +1,15 @@
 import type { FeedFilters, SessionUser } from '@patchyard/shared'
-import { ITEM_KINDS } from '@patchyard/shared'
+import {
+  COMMON_LICENSES,
+  COMPLEXITY_MAX,
+  ITEM_KINDS,
+  POPULARITY_MAX,
+  STAR_FILTER_MAX,
+} from '@patchyard/shared'
 import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { kindLabel } from '../lib/format'
+import { Slider } from '@/components/ui/slider'
+import { formatNumber, kindLabel } from '../lib/format'
 
 const LANGUAGES = [
   'Rust',
@@ -16,6 +23,43 @@ const LANGUAGES = [
   'Ruby',
   'PHP',
 ]
+
+const COMPLEXITY_OPTIONS = Array.from({ length: COMPLEXITY_MAX }, (_, index) => index + 1)
+
+interface RangeFieldProps {
+  label: string
+  min: number
+  max: number
+  step: number
+  value: [number, number]
+  onChange: (value: [number, number]) => void
+  format: (value: number) => string
+}
+
+function RangeField({ label, min, max, step, value, onChange, format }: RangeFieldProps) {
+  const [low, high] = value
+  const display =
+    low === min && high >= max
+      ? 'Any'
+      : high >= max
+        ? `${format(low)}+`
+        : `${format(low)} – ${format(high)}`
+
+  return (
+    <div className="field range-field">
+      <span>{label}</span>
+      <div className="range-values">{display}</div>
+      <Slider
+        min={min}
+        max={max}
+        step={step}
+        value={[low, high]}
+        thumbLabels={[`${label} minimum`, `${label} maximum`]}
+        onValueChange={(next) => onChange([next[0] ?? min, next[1] ?? max])}
+      />
+    </div>
+  )
+}
 
 interface Props {
   filters: FeedFilters
@@ -59,22 +103,26 @@ export function FilterRail({
     (filters.kinds.length > 0 ? 1 : 0) +
     (filters.provenance !== 'all' ? 1 : 0) +
     (filters.starsMin > 0 || filters.starsMax !== null ? 1 : 0) +
+    (filters.popularityMin > 0 || filters.popularityMax !== null ? 1 : 0) +
     (filters.commentsMin > 0 || filters.commentsMax !== null ? 1 : 0) +
     (filters.activityDays !== null ? 1 : 0) +
     (filters.externalPrs ? 1 : 0) +
     (filters.engagement !== 'all' ? 1 : 0) +
     (filters.health !== 'all' ? 1 : 0) +
-    (filters.minTier > 0 ? 1 : 0)
+    (filters.minComplexity > 0 ? 1 : 0) +
+    (filters.license !== 'all' ? 1 : 0)
 
   const advancedCount =
     (filters.provenance !== 'all' ? 1 : 0) +
     (filters.starsMin > 0 || filters.starsMax !== null ? 1 : 0) +
+    (filters.popularityMin > 0 || filters.popularityMax !== null ? 1 : 0) +
     (filters.commentsMin > 0 || filters.commentsMax !== null ? 1 : 0) +
     (filters.activityDays !== null ? 1 : 0) +
     (filters.externalPrs ? 1 : 0) +
     (filters.engagement !== 'all' ? 1 : 0) +
     (filters.health !== 'all' ? 1 : 0) +
-    (filters.minTier > 0 ? 1 : 0) +
+    (filters.minComplexity > 0 ? 1 : 0) +
+    (filters.license !== 'all' ? 1 : 0) +
     (filters.sort !== 'match' ? 1 : 0)
 
   return (
@@ -230,16 +278,35 @@ export function FilterRail({
                 </select>
               </label>
               <label className="field">
-                <span>Min level</span>
+                <span>Min complexity</span>
                 <select
-                  value={filters.minTier}
+                  value={filters.minComplexity}
                   onChange={(event) =>
-                    onChange({ minTier: Number(event.target.value) as 0 | 1 | 2 })
+                    onChange({ minComplexity: Number(event.target.value) as 0 | 1 | 2 | 3 | 4 | 5 })
                   }
                 >
-                  <option value="0">L0</option>
-                  <option value="1">L1</option>
-                  <option value="2">L2</option>
+                  <option value="0">Any</option>
+                  {COMPLEXITY_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>License</span>
+                <select
+                  value={filters.license}
+                  onChange={(event) => onChange({ license: event.target.value })}
+                >
+                  <option value="all">Any</option>
+                  <option value="none">No license</option>
+                  {COMMON_LICENSES.map((license) => (
+                    <option key={license} value={license}>
+                      {license}
+                    </option>
+                  ))}
+                  <option value="other">Other</option>
                 </select>
               </label>
               <label className="field">
@@ -253,6 +320,7 @@ export function FilterRail({
                   <option value="match">Match</option>
                   <option value="newest">Newest</option>
                   <option value="stars">Stars</option>
+                  <option value="popularity">Popularity</option>
                   <option value="activity">Activity</option>
                 </select>
               </label>
@@ -281,29 +349,37 @@ export function FilterRail({
                   }
                 />
               </label>
-              <label className="field">
-                <span>Min stars</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={filters.starsMin}
-                  onChange={(event) =>
-                    onChange({ starsMin: Math.max(0, Number(event.target.value) || 0) })
-                  }
-                />
-              </label>
-              <label className="field">
-                <span>Max stars</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={filters.starsMax ?? ''}
-                  placeholder="Any"
-                  onChange={(event) =>
-                    onChange({ starsMax: event.target.value ? Number(event.target.value) : null })
-                  }
-                />
-              </label>
+            </div>
+
+            <div className="range-grid">
+              <RangeField
+                label="Stars"
+                min={0}
+                max={STAR_FILTER_MAX}
+                step={100}
+                value={[filters.starsMin, filters.starsMax ?? STAR_FILTER_MAX]}
+                format={formatNumber}
+                onChange={([starsMin, starsMax]) =>
+                  onChange({
+                    starsMin,
+                    starsMax: starsMax >= STAR_FILTER_MAX ? null : starsMax,
+                  })
+                }
+              />
+              <RangeField
+                label="Popularity"
+                min={0}
+                max={POPULARITY_MAX}
+                step={1}
+                value={[filters.popularityMin, filters.popularityMax ?? POPULARITY_MAX]}
+                format={(value) => `${value}`}
+                onChange={([popularityMin, popularityMax]) =>
+                  onChange({
+                    popularityMin,
+                    popularityMax: popularityMax >= POPULARITY_MAX ? null : popularityMax,
+                  })
+                }
+              />
             </div>
 
             <label className="checkbox-field">

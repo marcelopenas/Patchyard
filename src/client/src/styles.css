@@ -817,6 +817,25 @@ fieldset.field {
   padding-top: 16px;
 }
 
+.range-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.range-values {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.range-field [data-slot='slider'] {
+  padding: 6px 0;
+}
+
 .preset-form {
   display: flex;
   flex-direction: column;

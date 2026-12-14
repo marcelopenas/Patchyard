@@ -23,7 +23,10 @@ describe('feed filters', () => {
       externalPrs: false,
       engagement: 'all',
       health: 'all',
-      minTier: 0,
+      minComplexity: 0,
+      license: 'all',
+      popularityMin: 0,
+      popularityMax: null,
       sort: 'match',
       limit: 50,
     })
@@ -32,7 +35,7 @@ describe('feed filters', () => {
   it('parses comma-separated values and numbers', () => {
     const filters = parseFeedFilters(
       new URLSearchParams(
-        'q=auth&languages=Rust,TypeScript,Rust&kinds=github-issue,advisory&starsMin=10&starsMax=500&commentsMin=2&commentsMax=20&activityDays=30&externalPrs=1&health=active&minTier=2&sort=stars&limit=10'
+        'q=auth&languages=Rust,TypeScript,Rust&kinds=github-issue,advisory&starsMin=10&starsMax=500&commentsMin=2&commentsMax=20&activityDays=30&externalPrs=1&health=active&minComplexity=3&license=MIT&popularityMin=20&popularityMax=80&sort=stars&limit=10'
       )
     )
     expect(filters.languages).toEqual(['Rust', 'TypeScript'])
@@ -44,7 +47,10 @@ describe('feed filters', () => {
     expect(filters.activityDays).toBe(30)
     expect(filters.externalPrs).toBe(true)
     expect(filters.health).toBe('active')
-    expect(filters.minTier).toBe(2)
+    expect(filters.minComplexity).toBe(3)
+    expect(filters.license).toBe('MIT')
+    expect(filters.popularityMin).toBe(20)
+    expect(filters.popularityMax).toBe(80)
     expect(filters.sort).toBe('stars')
     expect(filters.limit).toBe(10)
   })
@@ -52,7 +58,7 @@ describe('feed filters', () => {
   it('round-trips through search params', () => {
     const filters = parseFeedFilters(
       new URLSearchParams(
-        'q=oauth&languages=Rust,Go&kinds=declared-need&provenance=declared&starsMin=5&starsMax=900&commentsMin=1&commentsMax=12&activityDays=90&externalPrs=1&engagement=public-pr&health=slow&minTier=1&sort=activity&limit=25'
+        'q=oauth&languages=Rust,Go&kinds=declared-need&provenance=declared&starsMin=5&starsMax=900&commentsMin=1&commentsMax=12&activityDays=90&externalPrs=1&engagement=public-pr&health=slow&minComplexity=2&license=Apache-2.0&popularityMin=10&popularityMax=90&sort=popularity&limit=25'
       )
     )
     expect(parseFeedFilters(feedFiltersToSearchParams(filters))).toEqual(filters)

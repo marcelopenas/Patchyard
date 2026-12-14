@@ -50,8 +50,13 @@ async function seed() {
       pushed: 5,
       external: 1,
       engagement: 'public-pr',
-      minTier: 0,
       health: health(5, 2),
+      forks: 80,
+      watchers: 120,
+      contributors: 40,
+      sizeKb: 12_000,
+      license: 'MIT',
+      popularity: 65,
     },
     {
       id: '2',
@@ -62,8 +67,13 @@ async function seed() {
       pushed: 200,
       external: 0,
       engagement: 'private-advisory',
-      minTier: 2,
       health: health(200, 30),
+      forks: 2,
+      watchers: 5,
+      contributors: 3,
+      sizeKb: 800,
+      license: null,
+      popularity: 8,
     },
     {
       id: '3',
@@ -74,17 +84,22 @@ async function seed() {
       pushed: 20,
       external: 1,
       engagement: 'public-pr',
-      minTier: 0,
       health: health(20, 1),
+      forks: 30,
+      watchers: 40,
+      contributors: 12,
+      sizeKb: 90_000,
+      license: 'Apache-2.0',
+      popularity: 45,
     },
   ]
 
   for (const repo of repos) {
     await run(
       `INSERT INTO repos (id, owner, name, description, language, stars, html_url, topics,
-                          archived, external_prs, engagement, min_contributor_tier, health_json,
-                          pushed_at, fetched_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
+                          archived, external_prs, engagement, health_json, pushed_at, fetched_at,
+                          forks, watchers, contributors, size_kb, license, popularity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       repo.id,
       repo.owner,
       repo.name,
@@ -95,26 +110,31 @@ async function seed() {
       JSON.stringify([repo.language.toLowerCase()]),
       repo.external,
       repo.engagement,
-      repo.minTier,
       repo.health,
       iso(repo.pushed),
-      iso(1)
+      iso(1),
+      repo.forks,
+      repo.watchers,
+      repo.contributors,
+      repo.sizeKb,
+      repo.license,
+      repo.popularity
     )
   }
 
   const items = [
-    ['i1', '1', 'declared-need', 'declared', 'open', 0, 'audit auth flow', 1, null],
-    ['i2', '1', 'github-issue', 'detected', 'open', 1, 'OAuth token leak', 2, 'security'],
-    ['i3', '2', 'github-issue', 'detected', 'open', 2, 'RCE in parser', 3, 'security'],
-    ['i4', '3', 'detection-rule', 'detected', 'open', 0, 'Semgrep rules', 4, null],
-    ['i5', '1', 'github-issue', 'detected', 'closed', 1, 'Fixed bug', 5, null],
+    ['i1', '1', 'declared-need', 'declared', 'open', 0, 1, 'audit auth flow', 1, null],
+    ['i2', '1', 'github-issue', 'detected', 'open', 1, 2, 'OAuth token leak', 2, 'security'],
+    ['i3', '2', 'github-issue', 'detected', 'open', 2, 4, 'RCE in parser', 3, 'security'],
+    ['i4', '3', 'detection-rule', 'detected', 'open', 0, 1, 'Semgrep rules', 4, null],
+    ['i5', '1', 'github-issue', 'detected', 'closed', 1, 1, 'Fixed bug', 5, null],
   ] as const
 
-  for (const [id, repoId, kind, provenance, state, tier, title, days, label] of items) {
+  for (const [id, repoId, kind, provenance, state, tier, complexity, title, days, label] of items) {
     await run(
-      `INSERT INTO items (id, repo_id, kind, source, provenance, state, tier, labels, title,
-                          url, first_seen_at, created_at, updated_at, comments)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+      `INSERT INTO items (id, repo_id, kind, source, provenance, state, tier, complexity, labels,
+                          title, url, first_seen_at, created_at, updated_at, comments)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
       id,
       repoId,
       kind,
@@ -122,6 +142,7 @@ async function seed() {
       provenance,
       state,
       tier,
+      complexity,
       JSON.stringify(label ? [label] : []),
       title,
       `https://github.com/acme/auth/issues/${id}`,
@@ -258,7 +279,7 @@ describe('feed API', () => {
     expect(body.items.some((item) => item.repo.healthState === 'dormant')).toBe(true)
   })
 
-  it('filters by language, kind, query, health, level and comments', async () => {
+  it('filters by language, kind, query, health, complexity, comments, popularity and license', async () => {
     const byLanguage = (await (
       await request('/api/feed?languages=Rust', {}, authHeaders)
     ).json()) as {
@@ -325,10 +346,47 @@ describe('feed API', () => {
     }
     expect(byZeroComments.items.map((item) => item.id).sort()).toEqual(['i1', 'i2', 'i3', 'i4'])
 
-    const byTier = (await (await request('/api/feed?minTier=2', {}, authHeaders)).json()) as {
+    const byComplexity = (await (
+      await request('/api/feed?minComplexity=4', {}, authHeaders)
+    ).json()) as {
       items: Array<{ id: string }>
     }
-    expect(byTier.items.map((item) => item.id)).toEqual(['i3'])
+    expect(byComplexity.items.map((item) => item.id)).toEqual(['i3'])
+
+    const byPopularity = (await (
+      await request('/api/feed?popularityMin=60', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byPopularity.items.map((item) => item.id).sort()).toEqual(['i1', 'i2'])
+
+    const byLowPopularity = (await (
+      await request('/api/feed?popularityMax=10', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byLowPopularity.items.map((item) => item.id)).toEqual(['i3'])
+
+    const byLicense = (await (
+      await request('/api/feed?license=Apache-2.0', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byLicense.items.map((item) => item.id)).toEqual(['i4'])
+
+    const byNoLicense = (await (
+      await request('/api/feed?license=none', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byNoLicense.items.map((item) => item.id)).toEqual(['i3'])
+
+    const byOtherLicense = (await (
+      await request('/api/feed?license=other', {}, authHeaders)
+    ).json()) as {
+      items: Array<{ id: string }>
+    }
+    expect(byOtherLicense.items).toEqual([])
   })
 
   it('sorts and paginates with an opaque cursor', async () => {

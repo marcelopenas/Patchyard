@@ -29,13 +29,15 @@ Routes are declared once in `src/client/src/router.tsx` with TanStack Router; `$
 | `languages`, `kinds` | comma-separated | empty |
 | `provenance` | `all` \| `declared` \| `detected` | `all` |
 | `starsMin` / `starsMax` | integer ≥ 0 | `0` / none |
+| `popularityMin` / `popularityMax` | `0`–`100` | `0` / none |
 | `commentsMin` / `commentsMax` | integer ≥ 0 | `0` / none |
 | `activityDays` | `7` \| `30` \| `90` | none |
 | `externalPrs` | `1` | off |
 | `engagement` | `all` \| `public-pr` \| `private-advisory` | `all` |
 | `health` | `all` \| `active` \| `slow` \| `dormant` | `all` |
-| `minTier` (level) | `0`–`2` | `0` |
-| `sort` | `match` \| `newest` \| `stars` \| `activity` | `match` |
+| `minComplexity` | `0`–`5` | `0` |
+| `license` | `all` \| `none` \| `other` \| SPDX id | `all` |
+| `sort` | `match` \| `newest` \| `stars` \| `popularity` \| `activity` | `match` |
 | `limit` | `1`–`100` | `50` |
 | `cursor` | opaque string | none |
 

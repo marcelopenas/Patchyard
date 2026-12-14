@@ -60,7 +60,7 @@ crons = ["0 * * * *"]
 | --- | --- |
 | `compatibility_flags = ["nodejs_compat"]` | Required by Better Auth (`node:crypto`, `node:async_hooks`) |
 | `DB` / `migrations_dir` | D1 database and the SQL migrations applied by CI and `db:migrate*` |
-| `KV` | API rate-limit counters, public response cache and GitHub GraphQL budget snapshots |
+| `KV` | API rate-limit counters, public response cache and GitHub rate-limit budget snapshots |
 | `ASSETS` | Serves `dist/client`; unknown paths rewrite to `index.html` |
 | `APP_URL` | Canonical origin. Better Auth builds redirects and the SPA/OAuth callback URLs from it |
 | `DECLARED_REPOS` | Optional comma-separated `owner/name` list. The `declared` job fetches and applies each repo's `.github/security-help.yml` even before the repo is otherwise indexed |
@@ -179,7 +179,7 @@ required.
 | `engagement` | `public-pr` \| `private-advisory` | Yes | How contributions are accepted |
 | `security_policy` | string | No | Defaults to `SECURITY.md` |
 | `external_prs` | boolean | Yes | Whether external pull requests are welcome |
-| `min_contributor_tier` | `0` \| `1` \| `2` | Yes | Suggested contribution level for the declared work (advisory) |
+| `min_contributor_tier` | `0` \| `1` \| `2` | Yes | Maintainer difficulty hint used when computing item complexity |
 | `issues` | number[] | No | Specific issue numbers to highlight |
 | `setup_under_5_min` | boolean | Yes | Whether setup takes under five minutes |
 

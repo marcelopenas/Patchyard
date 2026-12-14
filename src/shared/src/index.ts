@@ -1,4 +1,5 @@
 export * from './domain'
 export * from './feed'
 export * from './health'
+export * from './metrics'
 export * from './security-help'

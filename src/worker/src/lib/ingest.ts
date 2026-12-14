@@ -1,10 +1,10 @@
-import { parseSecurityHelpFile } from '@patchyard/shared'
+import { computePopularity, parseSecurityHelpFile } from '@patchyard/shared'
 import { parse as parseYaml } from 'yaml'
 import type { AppBindings } from '../app-env'
 import { applyDeclaration } from './declarations'
 import { GitHubClient } from './github'
 import { computeHealth } from './health'
-import { upsertItem, upsertRepo } from './store'
+import { recomputeRepoComplexity, upsertItem, upsertRepo } from './store'
 
 const JOBS = ['issues', 'advisories', 'health', 'declared', 'matching'] as const
 
@@ -121,6 +121,12 @@ async function refreshDeclared(
     if (seen.has(key)) continue
     try {
       const githubRepo = await client.getRepo(owner, name)
+      let contributors = 0
+      try {
+        contributors = await client.getContributorCount(githubRepo.owner.login, githubRepo.name)
+      } catch (error) {
+        console.warn(`Contributor lookup failed for ${owner}/${name}`, error)
+      }
       const id = await upsertRepo(db, {
         owner: githubRepo.owner.login,
         name: githubRepo.name,
@@ -128,6 +134,17 @@ async function refreshDeclared(
         description: githubRepo.description,
         language: githubRepo.language,
         stars: githubRepo.stargazers_count,
+        forks: githubRepo.forks_count,
+        watchers: githubRepo.watchers_count,
+        contributors,
+        sizeKb: githubRepo.size,
+        license: githubRepo.license,
+        popularity: computePopularity({
+          stars: githubRepo.stargazers_count,
+          forks: githubRepo.forks_count,
+          watchers: githubRepo.watchers_count,
+          contributors,
+        }),
         htmlUrl: githubRepo.html_url,
         defaultBranch: githubRepo.default_branch,
         topics: githubRepo.topics,
@@ -198,25 +215,35 @@ async function refreshHealth(db: D1Database, client: GitHubClient): Promise<void
     .prepare(
       `SELECT id, owner, name FROM repos
        WHERE fetched_at < datetime('now', '-24 hours')
-       ORDER BY fetched_at ASC LIMIT 3`
+          OR size_kb IS NULL
+          OR popularity IS NULL
+       ORDER BY fetched_at ASC LIMIT 20`
     )
     .all<{ id: string; owner: string; name: string }>()
 
   for (const repo of repos.results) {
     try {
       const data = await client.getRepoHealth(repo.owner, repo.name)
+      let contributors = 0
+      try {
+        contributors = await client.getContributorCount(repo.owner, repo.name)
+      } catch (error) {
+        console.warn(`Contributor lookup failed for ${repo.owner}/${repo.name}`, error)
+      }
       const open = await db
         .prepare(
           "SELECT COUNT(*) AS count FROM items WHERE repo_id = ? AND state = 'open' AND kind IN ('github-issue', 'advisory')"
         )
         .bind(repo.id)
         .first<{ count: number }>()
-      const computed = computeHealth(data, repo.owner, open?.count ?? 0)
+      const computed = computeHealth(data, repo.owner, open?.count ?? 0, contributors)
       const now = new Date().toISOString()
       await db
         .prepare(
           `UPDATE repos SET stars = ?, language = COALESCE(?, language), pushed_at = ?,
-           archived = ?, health_json = ?, fetched_at = ? WHERE id = ?`
+           archived = ?, health_json = ?, fetched_at = ?, forks = ?, watchers = ?,
+           contributors = ?, size_kb = ?, license = COALESCE(?, license), popularity = ?
+           WHERE id = ?`
         )
         .bind(
           computed.repo.stars,
@@ -225,9 +252,16 @@ async function refreshHealth(db: D1Database, client: GitHubClient): Promise<void
           computed.repo.archived ? 1 : 0,
           JSON.stringify(computed.health),
           now,
+          computed.repo.forks,
+          computed.repo.watchers,
+          computed.repo.contributors,
+          computed.repo.sizeKb,
+          computed.repo.license,
+          computed.repo.popularity,
           repo.id
         )
         .run()
+      await recomputeRepoComplexity(db, repo.id)
     } catch (error) {
       console.warn(`Health refresh failed for ${repo.owner}/${repo.name}`, error)
       await db

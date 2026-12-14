@@ -13,6 +13,10 @@ export interface GitHubRepo {
   description: string | null
   language: string | null
   stargazers_count: number
+  forks_count: number
+  watchers_count: number
+  size: number
+  license: string | null
   html_url: string
   default_branch: string
   pushed_at: string | null
@@ -69,6 +73,10 @@ export class GitHubError extends Error {
 export interface GraphQLHealth {
   repository: {
     stargazerCount: number
+    forkCount: number
+    watchers: { totalCount: number }
+    diskUsage: number | null
+    licenseInfo: { spdxId: string | null; name: string } | null
     pushedAt: string | null
     isArchived: boolean
     primaryLanguage: { name: string } | null
@@ -100,6 +108,10 @@ interface GraphQLRepoResponse {
     description: string | null
     primaryLanguage: { name: string } | null
     stargazerCount: number
+    forkCount: number
+    watchers: { totalCount: number }
+    diskUsage: number | null
+    licenseInfo: { spdxId: string | null; name: string } | null
     url: string
     pushedAt: string | null
     isArchived: boolean
@@ -147,6 +159,10 @@ const HEALTH_QUERY = `
 query RepoHealth($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     stargazerCount
+    forkCount
+    watchers { totalCount }
+    diskUsage
+    licenseInfo { spdxId name }
     pushedAt
     isArchived
     primaryLanguage { name }
@@ -183,6 +199,10 @@ query Repo($owner: String!, $name: String!) {
     description
     primaryLanguage { name }
     stargazerCount
+    forkCount
+    watchers { totalCount }
+    diskUsage
+    licenseInfo { spdxId name }
     url
     pushedAt
     isArchived
@@ -243,6 +263,14 @@ interface GitHubRateSnapshot {
   resetAt: number
 }
 
+export function normalizeLicense(
+  license: { spdxId?: string | null; name?: string | null } | null | undefined
+): string | null {
+  if (!license) return null
+  if (license.spdxId && license.spdxId !== 'NOASSERTION') return license.spdxId
+  return license.name?.trim() || null
+}
+
 export class GitHubClient {
   constructor(
     private readonly token: string | undefined,
@@ -259,11 +287,11 @@ export class GitHubClient {
     return this.token
   }
 
-  private async rateLimitKey(resource: 'graphql' | 'search'): Promise<string> {
+  private async rateLimitKey(resource: 'graphql' | 'search' | 'core'): Promise<string> {
     return `github:ratelimit:${resource}`
   }
 
-  private async assertBudget(resource: 'graphql' | 'search'): Promise<void> {
+  private async assertBudget(resource: 'graphql' | 'search' | 'core'): Promise<void> {
     const kv = this.options.kv
     if (!kv) return
     const snapshot = await kv.get<GitHubRateSnapshot>(await this.rateLimitKey(resource), 'json')
@@ -285,7 +313,7 @@ export class GitHubClient {
     const reset = Number(response.headers.get('x-ratelimit-reset'))
     if (!Number.isFinite(remaining) || !Number.isFinite(reset)) return
     const resource = response.headers.get('x-ratelimit-resource')
-    if (resource !== 'graphql' && resource !== 'search') return
+    if (resource !== 'graphql' && resource !== 'search' && resource !== 'core') return
     const now = Math.floor(Date.now() / 1000)
     await kv.put(await this.rateLimitKey(resource), JSON.stringify({ remaining, resetAt: reset }), {
       expirationTtl: Math.max(60, reset - now + 60),
@@ -353,6 +381,10 @@ export class GitHubClient {
       description: repo.description,
       language: repo.primaryLanguage?.name ?? null,
       stargazers_count: repo.stargazerCount,
+      forks_count: repo.forkCount,
+      watchers_count: repo.watchers.totalCount,
+      size: repo.diskUsage ?? 0,
+      license: normalizeLicense(repo.licenseInfo),
       html_url: repo.url,
       default_branch: repo.defaultBranchRef?.name ?? 'main',
       pushed_at: repo.pushedAt,
@@ -363,6 +395,36 @@ export class GitHubClient {
 
   async getRepoHealth(owner: string, name: string): Promise<GraphQLHealth> {
     return this.graphql<GraphQLHealth>(HEALTH_QUERY, { owner, name })
+  }
+
+  async getContributorCount(owner: string, name: string): Promise<number> {
+    const token = await this.requireToken()
+    await this.assertBudget('core')
+    const fetcher = this.options.fetcher ?? defaultFetch
+    const response = await fetcher(
+      `${GITHUB_API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/contributors?per_page=1&anon=1`,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          'User-Agent': USER_AGENT,
+        },
+      }
+    )
+    await this.recordBudget(response)
+    if (response.status === 204 || response.status === 404) return 0
+    if (!response.ok) {
+      throw new GitHubError(
+        `GitHub contributors failed (${response.status}): ${(await response.text()).slice(0, 200)}`,
+        response.status
+      )
+    }
+    const link = response.headers.get('link')
+    const lastPage = link?.match(/[?&]page=(\d+)>;\s*rel="last"/)
+    if (lastPage?.[1]) return Number(lastPage[1])
+    const body = (await response.json()) as unknown
+    return Array.isArray(body) ? body.length : 0
   }
 
   async getFile(owner: string, name: string, path: string): Promise<string | null> {

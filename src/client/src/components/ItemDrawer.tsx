@@ -96,8 +96,28 @@ export function ItemDrawer({ item, user, onClose, onSave, savePending, saveError
               <dd>{formatNumber(item.repo.stars)}</dd>
             </div>
             <div>
-              <dt>Suggested level</dt>
-              <dd>L{Math.max(item.tier, item.repo.minContributorTier)}</dd>
+              <dt>Complexity</dt>
+              <dd>{item.complexity}/5</dd>
+            </div>
+            <div>
+              <dt>Popularity</dt>
+              <dd>{item.repo.popularity}/100</dd>
+            </div>
+            <div>
+              <dt>License</dt>
+              <dd>{item.repo.license ?? 'No license'}</dd>
+            </div>
+            <div>
+              <dt>Contributors</dt>
+              <dd>{formatNumber(item.repo.contributors)}</dd>
+            </div>
+            <div>
+              <dt>Forks</dt>
+              <dd>{formatNumber(item.repo.forks)}</dd>
+            </div>
+            <div>
+              <dt>Watchers</dt>
+              <dd>{formatNumber(item.repo.watchers)}</dd>
             </div>
             <div>
               <dt>Opened</dt>

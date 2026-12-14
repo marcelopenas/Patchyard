@@ -1,5 +1,5 @@
 import type { DeclaredHelp } from '@patchyard/shared'
-import { upsertItem } from './store'
+import { recomputeRepoComplexity, upsertItem } from './store'
 
 export async function applyDeclaration(
   db: D1Database,
@@ -48,4 +48,5 @@ export async function applyDeclaration(
     )
     .bind(now, repo.id, ...declaration.needs.map((need) => `declared:${repo.id}:${need}`))
     .run()
+  await recomputeRepoComplexity(db, repo.id)
 }

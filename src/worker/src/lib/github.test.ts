@@ -24,6 +24,10 @@ describe('GitHubClient', () => {
             description: 'Auth library',
             primaryLanguage: { name: 'Rust' },
             stargazerCount: 1200,
+            forkCount: 60,
+            watchers: { totalCount: 100 },
+            diskUsage: 25_000,
+            licenseInfo: { spdxId: 'MIT', name: 'MIT License' },
             url: 'https://github.com/acme/auth',
             pushedAt: '2026-01-01T00:00:00Z',
             isArchived: false,
@@ -42,6 +46,10 @@ describe('GitHubClient', () => {
       full_name: 'acme/auth',
       language: 'Rust',
       stargazers_count: 1200,
+      forks_count: 60,
+      watchers_count: 100,
+      size: 25_000,
+      license: 'MIT',
       default_branch: 'trunk',
       topics: ['security'],
     })
@@ -122,6 +130,18 @@ describe('GitHubClient', () => {
       severity: 'high',
     })
     expect(page.endCursor).toBe('abc')
+  })
+
+  it('reads the contributor count from the REST Link header', async () => {
+    const fetcher = vi.fn(async () =>
+      json([{ id: 1 }], {
+        link: '<https://api.github.com/repositories/1/contributors?per_page=1&anon=1&page=2>; rel="next", <https://api.github.com/repositories/1/contributors?per_page=1&anon=1&page=87>; rel="last"',
+      })
+    )
+    const count = await new GitHubClient('token', {
+      fetcher: fetcher as typeof fetch,
+    }).getContributorCount('acme', 'auth')
+    expect(count).toBe(87)
   })
 
   it('stops before spending an exhausted GraphQL budget', async () => {
