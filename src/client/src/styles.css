@@ -965,6 +965,10 @@ fieldset.field {
   text-align: right;
 }
 
+.cell-nowrap {
+  white-space: nowrap;
+}
+
 .row-title {
   display: inline;
   padding: 0;
