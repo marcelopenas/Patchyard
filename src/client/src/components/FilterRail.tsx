@@ -394,31 +394,37 @@ export function FilterRail({
         </details>
 
         {user ? (
-          <div className="preset-form">
-            <label className="field">
-              <span>Save these filters as a preset</span>
-              <input
-                type="text"
-                value={presetName}
-                placeholder="e.g. Rust auth"
-                onChange={(event) => setPresetName(event.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className="button"
-              disabled={!presetName.trim() || savingPreset}
-              onClick={async () => {
-                await onSavePreset(presetName.trim())
-                setPresetName('')
-                setPresetStatus('Preset saved.')
-                window.setTimeout(() => setPresetStatus(null), 1500)
-              }}
-            >
-              {savingPreset ? 'Saving…' : 'Save preset'}
-            </button>
-            {presetStatus ? <p className="muted">{presetStatus}</p> : null}
-          </div>
+          <details className="filter-more">
+            <summary>
+              <span>Save as preset</span>
+              <ChevronDown className="filter-more-icon" size={14} aria-hidden />
+            </summary>
+            <div className="filter-more-body">
+              <label className="field">
+                <span>Preset name</span>
+                <input
+                  type="text"
+                  value={presetName}
+                  placeholder="e.g. Rust auth"
+                  onChange={(event) => setPresetName(event.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                disabled={!presetName.trim() || savingPreset}
+                onClick={async () => {
+                  await onSavePreset(presetName.trim())
+                  setPresetName('')
+                  setPresetStatus('Preset saved.')
+                  window.setTimeout(() => setPresetStatus(null), 1500)
+                }}
+              >
+                {savingPreset ? 'Saving…' : 'Save preset'}
+              </button>
+              {presetStatus ? <p className="muted">{presetStatus}</p> : null}
+            </div>
+          </details>
         ) : null}
       </div>
     </aside>

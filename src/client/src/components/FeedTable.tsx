@@ -1,16 +1,10 @@
 import type { FeedItem } from '@patchyard/shared'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { ComplexityMeter } from './ComplexityMeter'
 import { useEffect, useRef } from 'react'
-import {
-  formatAge,
-  formatNumber,
-  healthLabel,
-  healthTitle,
-  kindLabel,
-  provenanceLabel,
-} from '../lib/format'
+import { formatNumber, healthLabel, healthTitle, kindLabel, provenanceLabel } from '../lib/format'
 
-const COLUMNS = 9
+const COLUMNS = 8
 const ROW_HEIGHT = 64
 const INITIAL_ROWS = 20
 
@@ -77,22 +71,19 @@ export function FeedTable({
         <thead>
           <tr>
             <th scope="col">Item</th>
-            <th scope="col">Language</th>
             <th scope="col" className="cell-num">
-              Stars
+              Complexity
             </th>
             <th scope="col" className="cell-num">
               Popularity
             </th>
             <th scope="col" className="cell-num">
-              Complexity
+              Stars
             </th>
-            <th scope="col">License</th>
             <th scope="col">Health</th>
+            <th scope="col">Language</th>
+            <th scope="col">License</th>
             <th scope="col">Source</th>
-            <th scope="col" className="cell-num">
-              Freshness
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -143,9 +134,8 @@ export function FeedTable({
                     ) : null}
                   </div>
                 </td>
-                <td>{item.repo.language ?? '—'}</td>
-                <td className="cell-num" title={`${item.repo.stars.toLocaleString()} stars`}>
-                  {formatNumber(item.repo.stars)}
+                <td className="cell-num">
+                  <ComplexityMeter value={item.complexity} />
                 </td>
                 <td
                   className="cell-num"
@@ -153,10 +143,9 @@ export function FeedTable({
                 >
                   {item.repo.popularity}
                 </td>
-                <td className="cell-num" title={`${item.complexity} of 5`}>
-                  {item.complexity}/5
+                <td className="cell-num" title={`${item.repo.stars.toLocaleString()} stars`}>
+                  {formatNumber(item.repo.stars)}
                 </td>
-                <td className="cell-nowrap">{item.repo.license ?? 'No license'}</td>
                 <td>
                   <span
                     className={`health health-${item.repo.healthState}`}
@@ -165,13 +154,12 @@ export function FeedTable({
                     {healthLabel(item.repo.healthState)}
                   </span>
                 </td>
+                <td>{item.repo.language ?? '—'}</td>
+                <td className="cell-nowrap">{item.repo.license ?? 'No license'}</td>
                 <td>
                   <span className={`provenance provenance-${item.provenance}`}>
                     {provenanceLabel(item.provenance)}
                   </span>
-                </td>
-                <td className="cell-num" title={item.firstSeen}>
-                  {formatAge(item.firstSeen)}
                 </td>
               </tr>
             )
