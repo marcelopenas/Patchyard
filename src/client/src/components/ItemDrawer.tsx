@@ -1,6 +1,7 @@
 import type { FeedItem, SessionUser } from '@patchyard/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, X } from 'lucide-react'
+import { ComplexityMeter } from './ComplexityMeter'
 import { useRef, useState } from 'react'
 import { api, loginUrl } from '../api'
 import {
@@ -97,7 +98,9 @@ export function ItemDrawer({ item, user, onClose, onSave, savePending, saveError
             </div>
             <div>
               <dt>Complexity</dt>
-              <dd>{item.complexity}/5</dd>
+              <dd>
+                <ComplexityMeter value={item.complexity} />
+              </dd>
             </div>
             <div>
               <dt>Popularity</dt>
@@ -124,8 +127,12 @@ export function ItemDrawer({ item, user, onClose, onSave, savePending, saveError
               <dd>{formatDate(item.createdAt)}</dd>
             </div>
             <div>
-              <dt>First seen</dt>
+              <dt>First detected</dt>
               <dd>{formatAge(item.firstSeen)}</dd>
+            </div>
+            <div>
+              <dt>Updated</dt>
+              <dd>{formatAge(item.updatedAt)}</dd>
             </div>
             <div>
               <dt>Comments</dt>

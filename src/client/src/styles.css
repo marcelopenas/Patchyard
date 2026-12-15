@@ -836,14 +836,6 @@ fieldset.field {
   padding: 6px 0;
 }
 
-.preset-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
-
 /* Page headers */
 
 .page-header,
@@ -969,6 +961,23 @@ fieldset.field {
   white-space: nowrap;
 }
 
+.complexity-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.complexity-bar {
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--border);
+}
+
+.complexity-bar.filled {
+  background: var(--accent);
+}
+
 .row-title {
   display: inline;
   padding: 0;
@@ -1040,7 +1049,6 @@ fieldset.field {
   border: 1px solid var(--border);
 }
 
-.health::before,
 .severity::before {
   width: 5px;
   height: 5px;
